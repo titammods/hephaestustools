@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "hephaestus_tools:plate_plating"
+      },
+      {
+        "texture": "hephaestus_tools:plate_malha"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "hephaestus_tools:plate_plating"
+      },
+      {
+        "texture": "hephaestus_tools:plate_malha"
+      }
+    ]
+  }
+}

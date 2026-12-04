@@ -701,5 +701,9 @@
   "modifier.hephaestus_tools.vengeful_infusion.desc": "Spells slow and weaken their targets.",
   "gui.hephaestus_tools.build.cat_magic": "Magic",
   "tooltip.hephaestus_tools.staff.blood_nova": "Blood Nova",
-  "tooltip.hephaestus_tools.staff.blood_drain": "Blood Drain"
+  "tooltip.hephaestus_tools.staff.blood_drain": "Blood Drain",
+  "item.hephaestus_tools.plate_helmet": "Plate Helmet",
+  "item.hephaestus_tools.plate_chestplate": "Plate Chestplate",
+  "item.hephaestus_tools.plate_leggings": "Plate Leggings",
+  "item.hephaestus_tools.plate_boots": "Plate Boots"
 }

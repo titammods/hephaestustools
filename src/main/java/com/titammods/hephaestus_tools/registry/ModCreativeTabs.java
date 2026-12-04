@@ -84,6 +84,10 @@ public class ModCreativeTabs {
                         }
                         output.accept(ModItems.PATTERN.get());
                         output.accept(ModItems.FORGE_KEY.get());
+                        output.accept(ModItems.PLATE_HELMET.get());
+                        output.accept(ModItems.PLATE_CHESTPLATE.get());
+                        output.accept(ModItems.PLATE_LEGGINGS.get());
+                        output.accept(ModItems.PLATE_BOOTS.get());
                         for (var cast : ModItems.CASTS) output.accept(cast.get());
                         for (var cast : NeoVitaeCompat.casts()) output.accept(cast);
                         output.accept(ModBlocks.ARSENAL_TABLE.get());

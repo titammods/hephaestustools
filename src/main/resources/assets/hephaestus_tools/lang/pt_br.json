@@ -697,5 +697,9 @@
   "modifier.hephaestus_tools.vengeful_infusion.desc": "Feitiços deixam os alvos lentos e fracos.",
   "gui.hephaestus_tools.build.cat_magic": "Magia",
   "tooltip.hephaestus_tools.staff.blood_nova": "Nova de Sangue",
-  "tooltip.hephaestus_tools.staff.blood_drain": "Dreno de Sangue"
+  "tooltip.hephaestus_tools.staff.blood_drain": "Dreno de Sangue",
+  "item.hephaestus_tools.plate_helmet": "Elmo de Placas",
+  "item.hephaestus_tools.plate_chestplate": "Peitoral de Placas",
+  "item.hephaestus_tools.plate_leggings": "Calça de Placas",
+  "item.hephaestus_tools.plate_boots": "Botas de Placas"
 }

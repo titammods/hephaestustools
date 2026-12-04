@@ -1,6 +1,7 @@
 package com.titammods.hephaestus_tools.registry;
 
 import com.titammods.hephaestus_tools.HephaestusTools;
+import com.titammods.hephaestus_tools.armor.PlateArmor;
 import com.titammods.hephaestus_tools.tools.item.ToolItems;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.core.registries.Registries;
@@ -8,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -40,6 +42,10 @@ public class ModItems {
 
     private static DeferredItem<Item> simple(String name) {
         return ITEMS.register(name, k -> new Item(plainProps(k)));
+    }
+
+    private static DeferredItem<Item> armor(String name, ArmorType type) {
+        return ITEMS.register(name, k -> new Item(plainProps(k).humanoidArmor(PlateArmor.MATERIAL, type)));
     }
 
     private static DeferredItem<Item> stackable(String name, int max) {
@@ -112,6 +118,11 @@ public class ModItems {
     public static final DeferredItem<ToolPartItem> BOWSTRING       = part("bowstring", 2);
 
     public static final DeferredItem<Item> PATTERN = stackable("pattern", 64);
+    public static final DeferredItem<Item> PLATE_HELMET     = armor("plate_helmet", ArmorType.HELMET);
+    public static final DeferredItem<Item> PLATE_CHESTPLATE = armor("plate_chestplate", ArmorType.CHESTPLATE);
+    public static final DeferredItem<Item> PLATE_LEGGINGS   = armor("plate_leggings", ArmorType.LEGGINGS);
+    public static final DeferredItem<Item> PLATE_BOOTS      = armor("plate_boots", ArmorType.BOOTS);
+
     public static final DeferredItem<Item> FORGE_KEY = ITEMS.register("forge_key", k -> new Item(plainProps(k).stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> PICK_HEAD_CAST      = simple("pick_head_cast");
