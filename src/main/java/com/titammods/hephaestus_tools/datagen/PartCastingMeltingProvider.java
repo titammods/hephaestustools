@@ -90,7 +90,11 @@ public class PartCastingMeltingProvider implements DataProvider {
             new Part("spear_head", 180),
             new Part("bow_limb", 270),
             new Part("bowstring", 90),
-            new Part("staff_focus", 270, "neovitae")
+            new Part("staff_focus", 270, "neovitae"),
+            new Part("helmet_plating", 225),
+            new Part("chestplate_plating", 360),
+            new Part("leggings_plating", 315),
+            new Part("boots_plating", 180)
     );
 
     private static final List<Metal> METALS = List.of(

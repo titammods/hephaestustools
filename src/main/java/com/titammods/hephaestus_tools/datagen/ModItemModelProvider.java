@@ -120,13 +120,15 @@ public class ModItemModelProvider implements DataProvider {
 
     private static final List<String> PARTS = List.of(
             "pick_head", "hammer_head", "small_axe_head", "broad_axe_head", "adze_head", "large_plate",
-            "small_blade", "large_blade", "tool_handle", "tough_handle", "tool_binding", "tough_binding", "mace_head", "spear_head", "bow_limb", "bowstring", "staff_focus");
+            "small_blade", "large_blade", "tool_handle", "tough_handle", "tool_binding", "tough_binding", "mace_head", "spear_head", "bow_limb", "bowstring", "staff_focus",
+            "helmet_plating", "chestplate_plating", "leggings_plating", "boots_plating");
 
     private static final List<String> PLAIN_ITEMS = List.of(
             "pattern", "forge_key", "plate_helmet", "plate_chestplate", "plate_leggings", "plate_boots",
             "pick_head_cast", "hammer_head_cast", "small_axe_head_cast", "broad_axe_head_cast",
             "adze_head_cast", "large_plate_cast", "small_blade_cast", "large_blade_cast",
-            "tool_handle_cast", "tough_handle_cast", "tool_binding_cast", "tough_binding_cast", "mace_head_cast", "spear_head_cast", "bow_limb_cast", "bowstring_cast", "staff_focus_cast");
+            "tool_handle_cast", "tough_handle_cast", "tool_binding_cast", "tough_binding_cast", "mace_head_cast", "spear_head_cast", "bow_limb_cast", "bowstring_cast", "staff_focus_cast",
+            "helmet_plating_cast", "chestplate_plating_cast", "leggings_plating_cast", "boots_plating_cast");
 
     @Override
     public CompletableFuture<?> run(CachedOutput cache) {

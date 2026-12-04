@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "hephaestus_tools:item/armor/plate_helmet"
+    "layer0": "hephaestus_tools:item/armor/plate_helmet_plating",
+    "layer1": "hephaestus_tools:item/armor/plate_helmet_malha"
   }
 }

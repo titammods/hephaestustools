@@ -47,7 +47,11 @@ public class ModRecipeProvider implements DataProvider {
             new Part("spear_head", 2),
             new Part("bow_limb", 3),
             new Part("bowstring", 1),
-            new Part("staff_focus", 3, "neovitae")
+            new Part("staff_focus", 3, "neovitae"),
+            new Part("helmet_plating", 3),
+            new Part("chestplate_plating", 4),
+            new Part("leggings_plating", 4),
+            new Part("boots_plating", 2)
     );
 
     @Override

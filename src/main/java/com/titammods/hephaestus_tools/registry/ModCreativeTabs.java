@@ -5,6 +5,7 @@ import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.materials.MaterialStats;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
+import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -79,6 +80,18 @@ public class ModCreativeTabs {
                                         continue;
                                     }
                                     output.accept(partItem.withMaterial(material.id()));
+                                }
+                            }
+                        }
+                        for (var armorPart : ModItems.ARMOR_PARTS) {
+                            ArmorPartItem item = armorPart.get();
+                            if (materials.isEmpty()) {
+                                output.accept(item);
+                                continue;
+                            }
+                            for (var material : materials) {
+                                if (material.armorStats(item.getArmorType()).isPresent()) {
+                                    output.accept(item.withMaterial(material.id()));
                                 }
                             }
                         }

@@ -58,6 +58,7 @@ public class HephaestusToolsJeiPlugin implements IModPlugin {
                 ModItems.MACE_HEAD.get(), ModItems.SPEAR_HEAD.get(),
                 ModItems.BOW_LIMB.get(), ModItems.BOWSTRING.get()));
         parts.addAll(NeoVitaeCompat.parts());
+        for (var armorPart : ModItems.ARMOR_PARTS) parts.add(armorPart.get());
         return parts;
     }
 

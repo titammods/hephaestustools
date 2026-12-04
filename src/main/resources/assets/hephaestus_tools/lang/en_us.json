@@ -705,5 +705,17 @@
   "item.hephaestus_tools.plate_helmet": "Plate Helmet",
   "item.hephaestus_tools.plate_chestplate": "Plate Chestplate",
   "item.hephaestus_tools.plate_leggings": "Plate Leggings",
-  "item.hephaestus_tools.plate_boots": "Plate Boots"
+  "item.hephaestus_tools.plate_boots": "Plate Boots",
+  "item.hephaestus_tools.helmet_plating": "Helmet Plating",
+  "item.hephaestus_tools.chestplate_plating": "Chestplate Plating",
+  "item.hephaestus_tools.leggings_plating": "Leggings Plating",
+  "item.hephaestus_tools.boots_plating": "Boots Plating",
+  "item.hephaestus_tools.helmet_plating_cast": "Helmet Plating Cast",
+  "item.hephaestus_tools.chestplate_plating_cast": "Chestplate Plating Cast",
+  "item.hephaestus_tools.leggings_plating_cast": "Leggings Plating Cast",
+  "item.hephaestus_tools.boots_plating_cast": "Boots Plating Cast",
+  "tooltip.hephaestus_tools.armor_part.no_stats": "This material cannot be used for this armor piece",
+  "tool_stat.hephaestus_tools.armor": "Armor: ",
+  "tool_stat.hephaestus_tools.armor_toughness": "Armor Toughness: ",
+  "tool_stat.hephaestus_tools.knockback_resistance": "Knockback Resistance: "
 }

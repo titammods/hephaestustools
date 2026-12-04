@@ -701,5 +701,17 @@
   "item.hephaestus_tools.plate_helmet": "Elmo de Placas",
   "item.hephaestus_tools.plate_chestplate": "Peitoral de Placas",
   "item.hephaestus_tools.plate_leggings": "Calça de Placas",
-  "item.hephaestus_tools.plate_boots": "Botas de Placas"
+  "item.hephaestus_tools.plate_boots": "Botas de Placas",
+  "item.hephaestus_tools.helmet_plating": "Placa de Elmo",
+  "item.hephaestus_tools.chestplate_plating": "Placa de Peitoral",
+  "item.hephaestus_tools.leggings_plating": "Placa de Calça",
+  "item.hephaestus_tools.boots_plating": "Placa de Botas",
+  "item.hephaestus_tools.helmet_plating_cast": "Molde de Placa de Elmo",
+  "item.hephaestus_tools.chestplate_plating_cast": "Molde de Placa de Peitoral",
+  "item.hephaestus_tools.leggings_plating_cast": "Molde de Placa de Calça",
+  "item.hephaestus_tools.boots_plating_cast": "Molde de Placa de Botas",
+  "tooltip.hephaestus_tools.armor_part.no_stats": "Este material não serve para esta peça de armadura",
+  "tool_stat.hephaestus_tools.armor": "Armadura: ",
+  "tool_stat.hephaestus_tools.armor_toughness": "Resistência da Armadura: ",
+  "tool_stat.hephaestus_tools.knockback_resistance": "Resistência a Repulsão: "
 }
