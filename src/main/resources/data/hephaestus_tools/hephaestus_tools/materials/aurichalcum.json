@@ -30,5 +30,33 @@
   },
   "binding_stats": {
     "durability": 900
+  },
+  "helmet_stats": {
+    "durability": 627,
+    "armor": 5.0,
+    "toughness": 5.0,
+    "knockback_resistance": 0.2,
+    "enchantability": 36
+  },
+  "chestplate_stats": {
+    "durability": 912,
+    "armor": 10.0,
+    "toughness": 5.0,
+    "knockback_resistance": 0.2,
+    "enchantability": 36
+  },
+  "leggings_stats": {
+    "durability": 855,
+    "armor": 8.0,
+    "toughness": 5.0,
+    "knockback_resistance": 0.2,
+    "enchantability": 36
+  },
+  "boots_stats": {
+    "durability": 741,
+    "armor": 5.0,
+    "toughness": 5.0,
+    "knockback_resistance": 0.2,
+    "enchantability": 36
   }
 }

@@ -713,5 +713,13 @@
   "tooltip.hephaestus_tools.armor_part.no_stats": "Este material não serve para esta peça de armadura",
   "tool_stat.hephaestus_tools.armor": "Armadura: ",
   "tool_stat.hephaestus_tools.armor_toughness": "Resistência da Armadura: ",
-  "tool_stat.hephaestus_tools.knockback_resistance": "Resistência a Repulsão: "
+  "tool_stat.hephaestus_tools.knockback_resistance": "Resistência a Repulsão: ",
+  "layout.hephaestus_tools.plate_helmet": "Elmo de Placas",
+  "layout.hephaestus_tools.plate_helmet.description": "Um elmo fechado feito com duas placas de elmo.",
+  "layout.hephaestus_tools.plate_chestplate": "Peitoral de Placas",
+  "layout.hephaestus_tools.plate_chestplate.description": "Um peitoral feito com duas placas de peitoral.",
+  "layout.hephaestus_tools.plate_leggings": "Calça de Placas",
+  "layout.hephaestus_tools.plate_leggings.description": "Uma calça feita com duas placas de calça.",
+  "layout.hephaestus_tools.plate_boots": "Botas de Placas",
+  "layout.hephaestus_tools.plate_boots.description": "Botas feitas com duas placas de botas."
 }

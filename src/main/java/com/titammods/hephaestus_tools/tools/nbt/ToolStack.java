@@ -1,6 +1,8 @@
 package com.titammods.hephaestus_tools.tools.nbt;
 
 import com.titammods.hephaestus_tools.api.event.ToolRecalculatedEvent;
+import com.titammods.hephaestus_tools.armor.ArmorBuildHandler;
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.effect.ToolEffects;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -37,7 +39,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 
-public final class ToolStack {
+public class ToolStack {
 
     private ToolStack() {}
 
@@ -173,6 +175,12 @@ public final class ToolStack {
     public static void recalculate(ItemStack stack) {
         ToolConstructionData construction = getConstruction(stack);
         if (!construction.isInitialized()) return;
+
+        if (stack.getItem() instanceof ModifiableArmorItem armor) {
+            ArmorBuildHandler.apply(stack, construction, armor.getArmorType(),
+                    fingerprint(stack.getItem(), construction).orElse(0));
+            return;
+        }
 
         ToolPropertiesData properties = ToolBuildHandler.calculateProperties(stack, construction)
                 .withMaterialsHash(fingerprint(stack.getItem(), construction).orElse(0));

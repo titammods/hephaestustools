@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-public final class ToolLayouts {
+public class ToolLayouts {
 
     private ToolLayouts() {}
 
@@ -172,13 +172,23 @@ public final class ToolLayouts {
             ))
             : null;
 
+    public static final ToolLayout PLATE_HELMET = armor("plate_helmet", ModItems.PLATE_HELMET.get(), ModItems.HELMET_PLATING.get());
+    public static final ToolLayout PLATE_CHESTPLATE = armor("plate_chestplate", ModItems.PLATE_CHESTPLATE.get(), ModItems.CHESTPLATE_PLATING.get());
+    public static final ToolLayout PLATE_LEGGINGS = armor("plate_leggings", ModItems.PLATE_LEGGINGS.get(), ModItems.LEGGINGS_PLATING.get());
+    public static final ToolLayout PLATE_BOOTS = armor("plate_boots", ModItems.PLATE_BOOTS.get(), ModItems.BOOTS_PLATING.get());
+
+    private static ToolLayout armor(String id, Item result, Item part) {
+        return make(id, result, HIDDEN, List.of(in(25, 29, part), in(45, 49, part)));
+    }
+
     public static final List<ToolLayout> ALL = Stream.of(
             REPAIR,
             PICKAXE, SLEDGE_HAMMER, VEIN_HAMMER,
             MATTOCK, PAXEL, EXCAVATOR,
             HAND_AXE, BROAD_AXE,
             KAMA, SCYTHE,
-            DAGGER, SWORD, CLEAVER, MACE, SPEAR, BOW, STAFF
+            DAGGER, SWORD, CLEAVER, MACE, SPEAR, BOW, STAFF,
+            PLATE_HELMET, PLATE_CHESTPLATE, PLATE_LEGGINGS, PLATE_BOOTS
     ).filter(Objects::nonNull).toList();
 
     public static final List<ToolLayout> CRAFTABLE = ALL.stream()

@@ -97,10 +97,18 @@ public class ModCreativeTabs {
                         }
                         output.accept(ModItems.PATTERN.get());
                         output.accept(ModItems.FORGE_KEY.get());
-                        output.accept(ModItems.PLATE_HELMET.get());
-                        output.accept(ModItems.PLATE_CHESTPLATE.get());
-                        output.accept(ModItems.PLATE_LEGGINGS.get());
-                        output.accept(ModItems.PLATE_BOOTS.get());
+                        for (var armorItem : List.of(ModItems.PLATE_HELMET.get(), ModItems.PLATE_CHESTPLATE.get(),
+                                ModItems.PLATE_LEGGINGS.get(), ModItems.PLATE_BOOTS.get())) {
+                            if (materials.isEmpty()) {
+                                output.accept(armorItem);
+                                continue;
+                            }
+                            for (var material : materials) {
+                                if (material.armorStats(armorItem.getArmorType()).isPresent()) {
+                                    output.accept(ToolBuildHandler.buildSingleMaterial(armorItem, material.id()));
+                                }
+                            }
+                        }
                         for (var cast : ModItems.CASTS) output.accept(cast.get());
                         for (var cast : NeoVitaeCompat.casts()) output.accept(cast);
                         output.accept(ModBlocks.ARSENAL_TABLE.get());

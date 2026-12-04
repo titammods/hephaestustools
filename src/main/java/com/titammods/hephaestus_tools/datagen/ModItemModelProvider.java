@@ -123,8 +123,11 @@ public class ModItemModelProvider implements DataProvider {
             "small_blade", "large_blade", "tool_handle", "tough_handle", "tool_binding", "tough_binding", "mace_head", "spear_head", "bow_limb", "bowstring", "staff_focus",
             "helmet_plating", "chestplate_plating", "leggings_plating", "boots_plating");
 
+    private static final List<String> ARMORS = List.of(
+            "plate_helmet", "plate_chestplate", "plate_leggings", "plate_boots");
+
     private static final List<String> PLAIN_ITEMS = List.of(
-            "pattern", "forge_key", "plate_helmet", "plate_chestplate", "plate_leggings", "plate_boots",
+            "pattern", "forge_key",
             "pick_head_cast", "hammer_head_cast", "small_axe_head_cast", "broad_axe_head_cast",
             "adze_head_cast", "large_plate_cast", "small_blade_cast", "large_blade_cast",
             "tool_handle_cast", "tough_handle_cast", "tool_binding_cast", "tough_binding_cast", "mace_head_cast", "spear_head_cast", "bow_limb_cast", "bowstring_cast", "staff_focus_cast",
@@ -158,6 +161,10 @@ public class ModItemModelProvider implements DataProvider {
 
         for (String part : PARTS) {
             futures.add(DataProvider.saveStable(cache, partClientItem(part), itemPath.json(id(part))));
+        }
+
+        for (String armor : ARMORS) {
+            futures.add(DataProvider.saveStable(cache, armorClientItem(armor), itemPath.json(id(armor))));
         }
 
         for (String plain : PLAIN_ITEMS) {
@@ -218,6 +225,24 @@ public class ModItemModelProvider implements DataProvider {
         tint.addProperty("type", PART_TINT);
         tint.addProperty("index", 0);
         tints.add(tint);
+        model.add("tints", tints);
+
+        JsonObject j = new JsonObject();
+        j.add("model", model);
+        return j;
+    }
+
+    private JsonObject armorClientItem(String armor) {
+        JsonObject model = new JsonObject();
+        model.addProperty("type", "minecraft:model");
+        model.addProperty("model", NS + ":item/" + armor);
+        JsonArray tints = new JsonArray();
+        for (int i = 0; i < 2; i++) {
+            JsonObject tint = new JsonObject();
+            tint.addProperty("type", TOOL_TINT);
+            tint.addProperty("index", i);
+            tints.add(tint);
+        }
         model.add("tints", tints);
 
         JsonObject j = new JsonObject();

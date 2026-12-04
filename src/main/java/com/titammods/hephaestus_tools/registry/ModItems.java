@@ -1,6 +1,7 @@
 package com.titammods.hephaestus_tools.registry;
 
 import com.titammods.hephaestus_tools.HephaestusTools;
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.armor.PlateArmor;
 import com.titammods.hephaestus_tools.tools.item.ToolItems;
 import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
@@ -49,8 +50,8 @@ public class ModItems {
         return ITEMS.register(name, k -> new Item(plainProps(k)));
     }
 
-    private static DeferredItem<Item> armor(String name, ArmorType type) {
-        return ITEMS.register(name, k -> new Item(plainProps(k).humanoidArmor(PlateArmor.MATERIAL, type)));
+    private static DeferredItem<ModifiableArmorItem> armor(String name, ArmorType type) {
+        return ITEMS.register(name, k -> new ModifiableArmorItem(plainProps(k).humanoidArmor(PlateArmor.MATERIAL, type), type));
     }
 
     private static DeferredItem<Item> stackable(String name, int max) {
@@ -128,10 +129,10 @@ public class ModItems {
     public static final DeferredItem<ArmorPartItem> BOOTS_PLATING      = armorPart("boots_plating", ArmorType.BOOTS);
 
     public static final DeferredItem<Item> PATTERN = stackable("pattern", 64);
-    public static final DeferredItem<Item> PLATE_HELMET     = armor("plate_helmet", ArmorType.HELMET);
-    public static final DeferredItem<Item> PLATE_CHESTPLATE = armor("plate_chestplate", ArmorType.CHESTPLATE);
-    public static final DeferredItem<Item> PLATE_LEGGINGS   = armor("plate_leggings", ArmorType.LEGGINGS);
-    public static final DeferredItem<Item> PLATE_BOOTS      = armor("plate_boots", ArmorType.BOOTS);
+    public static final DeferredItem<ModifiableArmorItem> PLATE_HELMET     = armor("plate_helmet", ArmorType.HELMET);
+    public static final DeferredItem<ModifiableArmorItem> PLATE_CHESTPLATE = armor("plate_chestplate", ArmorType.CHESTPLATE);
+    public static final DeferredItem<ModifiableArmorItem> PLATE_LEGGINGS   = armor("plate_leggings", ArmorType.LEGGINGS);
+    public static final DeferredItem<ModifiableArmorItem> PLATE_BOOTS      = armor("plate_boots", ArmorType.BOOTS);
 
     public static final DeferredItem<Item> FORGE_KEY = ITEMS.register("forge_key", k -> new Item(plainProps(k).stacksTo(1).rarity(Rarity.UNCOMMON)));
 

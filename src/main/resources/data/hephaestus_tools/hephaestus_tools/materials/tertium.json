@@ -30,5 +30,25 @@
   },
   "binding_stats": {
     "durability": 100
+  },
+  "helmet_stats": {
+    "durability": 231,
+    "armor": 2.0,
+    "enchantability": 14
+  },
+  "chestplate_stats": {
+    "durability": 336,
+    "armor": 6.0,
+    "enchantability": 14
+  },
+  "leggings_stats": {
+    "durability": 315,
+    "armor": 5.0,
+    "enchantability": 14
+  },
+  "boots_stats": {
+    "durability": 273,
+    "armor": 2.0,
+    "enchantability": 14
   }
 }

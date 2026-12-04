@@ -121,7 +121,19 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
             Map.entry("bow", List.of(
                     "item/tool/bow/grip",
                     "item/tool/bow/limb",
-                    "item/tool/bow/string"))
+                    "item/tool/bow/string")),
+            Map.entry("plate_helmet", List.of(
+                    "item/armor/plate_helmet_plating",
+                    "item/armor/plate_helmet_malha")),
+            Map.entry("plate_chestplate", List.of(
+                    "item/armor/plate_chestplate_plating",
+                    "item/armor/plate_chestplate_malha")),
+            Map.entry("plate_leggings", List.of(
+                    "item/armor/plate_leggings_plating",
+                    "item/armor/plate_leggings_malha")),
+            Map.entry("plate_boots", List.of(
+                    "item/armor/plate_boots_plating",
+                    "item/armor/plate_boots_malha"))
     );
 
     private static final Map<String, List<String>> WORKBENCH_LAYERS = Map.ofEntries(

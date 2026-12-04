@@ -172,7 +172,8 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         }
         return part < parts().size() && stack.is(parts().get(part))
                 && stack.getItem() instanceof ToolPartItem p && !p.getMaterial(stack).isEmpty()
-                && MaterialManager.getInstance().getMaterial(p.getMaterial(stack)) != null;
+                && MaterialManager.getInstance().getMaterial(p.getMaterial(stack)) != null
+                && ToolAssembly.usable(stack);
     }
 
     protected int swapIndexFor(ItemStack tool, ItemStack stack) {

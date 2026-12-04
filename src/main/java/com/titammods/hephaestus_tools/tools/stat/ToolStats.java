@@ -1,6 +1,6 @@
 package com.titammods.hephaestus_tools.tools.stat;
 
-public final class ToolStats {
+public class ToolStats {
 
     private ToolStats() {}
 
@@ -16,4 +16,7 @@ public final class ToolStats {
     public static final String FORTUNE         = "fortune";
     public static final String LOOTING         = "looting";
     public static final String INDESTRUCTIBLE  = "indestructible";
+    public static final String ARMOR           = "armor";
+    public static final String ARMOR_TOUGHNESS = "armor_toughness";
+    public static final String KNOCKBACK_RESISTANCE = "knockback_resistance";
 }

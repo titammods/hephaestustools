@@ -717,5 +717,13 @@
   "tooltip.hephaestus_tools.armor_part.no_stats": "This material cannot be used for this armor piece",
   "tool_stat.hephaestus_tools.armor": "Armor: ",
   "tool_stat.hephaestus_tools.armor_toughness": "Armor Toughness: ",
-  "tool_stat.hephaestus_tools.knockback_resistance": "Knockback Resistance: "
+  "tool_stat.hephaestus_tools.knockback_resistance": "Knockback Resistance: ",
+  "layout.hephaestus_tools.plate_helmet": "Plate Helmet",
+  "layout.hephaestus_tools.plate_helmet.description": "A closed helmet made from two helmet platings.",
+  "layout.hephaestus_tools.plate_chestplate": "Plate Chestplate",
+  "layout.hephaestus_tools.plate_chestplate.description": "A chestplate made from two chestplate platings.",
+  "layout.hephaestus_tools.plate_leggings": "Plate Leggings",
+  "layout.hephaestus_tools.plate_leggings.description": "Leggings made from two leggings platings.",
+  "layout.hephaestus_tools.plate_boots": "Plate Boots",
+  "layout.hephaestus_tools.plate_boots.description": "Boots made from two boots platings."
 }

@@ -4,6 +4,7 @@ import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.tables.layout.ToolLayouts;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
+import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -34,7 +35,7 @@ public record ToolAssembly(Item result, List<Item> parts) {
             ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && s.getItem() == primary() && primary() instanceof ToolPartItem tp) {
                 MaterialId m = tp.getMaterial(s);
-                if (m != null && !m.isEmpty()) distinct.put(m.id().toString(), m);
+                if (m != null && !m.isEmpty() && usable(s)) distinct.put(m.id().toString(), m);
             }
         }
         return new ArrayList<>(distinct.values());
@@ -93,7 +94,7 @@ public record ToolAssembly(Item result, List<Item> parts) {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (used[i]) continue;
             ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && s.getItem() == part) return i;
+            if (!s.isEmpty() && s.getItem() == part && usable(s)) return i;
         }
         return -1;
     }
@@ -105,10 +106,14 @@ public record ToolAssembly(Item result, List<Item> parts) {
             ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && s.getItem() == part && part instanceof ToolPartItem tp) {
                 MaterialId m = tp.getMaterial(s);
-                if (m != null && m.equals(mat)) return i;
+                if (m != null && m.equals(mat) && usable(s)) return i;
             }
         }
         return -1;
+    }
+
+    public static boolean usable(ItemStack stack) {
+        return !(stack.getItem() instanceof ArmorPartItem armorPart) || armorPart.accepts(armorPart.getMaterial(stack));
     }
 
     public record Variant(ToolAssembly assembly, MaterialId primary) {

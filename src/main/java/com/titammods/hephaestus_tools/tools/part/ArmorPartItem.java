@@ -1,28 +1,23 @@
 package com.titammods.hephaestus_tools.tools.part;
 
+import com.titammods.hephaestus_tools.armor.ArmorBuildHandler;
 import com.titammods.hephaestus_tools.materials.ArmorStats;
 import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
-import com.titammods.hephaestus_tools.materials.trait.TraitEntry;
-import com.titammods.hephaestus_tools.materials.trait.TraitManager;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -55,15 +50,6 @@ public class ArmorPartItem extends ToolPartItem {
         return getStats(id).isPresent();
     }
 
-    public static List<TraitInstance> traits(ArmorStats stats) {
-        Map<Identifier, Integer> levels = new LinkedHashMap<>();
-        for (TraitEntry trait : stats.traitEntries()) levels.merge(trait.id(), trait.level(), Integer::sum);
-        List<TraitInstance> out = new ArrayList<>();
-        levels.forEach((id, level) -> TraitManager.getInstance().get(id).ifPresent(definition ->
-                out.add(new TraitInstance(id, definition, Math.min(level, definition.maxLevel())))));
-        return out;
-    }
-
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
@@ -90,7 +76,7 @@ public class ArmorPartItem extends ToolPartItem {
         ArmorStats stats = found.get();
 
         boolean shift = flag.hasShiftDown();
-        for (TraitInstance trait : traits(stats)) {
+        for (TraitInstance trait : ArmorBuildHandler.traits(List.of(stats))) {
             tooltip.accept(ToolTooltipBuilder.traitName(trait).withStyle(ChatFormatting.DARK_AQUA));
             if (shift) {
                 tooltip.accept(Component.literal("  ")

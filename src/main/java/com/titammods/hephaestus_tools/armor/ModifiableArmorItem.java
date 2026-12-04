@@ -1,0 +1,80 @@
+package com.titammods.hephaestus_tools.armor;
+
+import com.titammods.hephaestus_tools.materials.Material;
+import com.titammods.hephaestus_tools.materials.MaterialId;
+import com.titammods.hephaestus_tools.materials.MaterialManager;
+import com.titammods.hephaestus_tools.materials.trait.ToolTraits;
+import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
+import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
+import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
+import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorType;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.function.Consumer;
+
+public class ModifiableArmorItem extends Item {
+
+    private static final int C_DURABILITY = 0x47CC47;
+
+    private final ArmorType armorType;
+
+    public ModifiableArmorItem(Properties props, ArmorType armorType) {
+        super(props);
+        this.armorType = armorType;
+    }
+
+    public ArmorType getArmorType() {
+        return armorType;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        if (!ToolStack.isInitialized(stack)) {
+            tooltip.accept(Component.translatable("tooltip.hephaestus_tools.no_material")
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
+
+        Set<MaterialId> shown = new LinkedHashSet<>(ToolStack.getMaterials(stack));
+        for (MaterialId id : shown) {
+            if (id == null || id.isEmpty()) continue;
+            Material material = MaterialManager.getInstance().getMaterial(id);
+            int color = material != null ? material.color() & 0xFFFFFF : 0xFFFFFF;
+            tooltip.accept(Component.translatable("tooltip.hephaestus_tools.material",
+                            Component.translatable(id.translationKey()).withStyle(s -> s.withColor(color)))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+
+        boolean shift = flag.hasShiftDown();
+        for (TraitInstance trait : ArmorBuildHandler.traits(
+                ArmorBuildHandler.partStats(ToolStack.getMaterials(stack), armorType))) {
+            tooltip.accept(ToolTooltipBuilder.traitName(trait).withStyle(ChatFormatting.DARK_AQUA));
+            if (shift) {
+                tooltip.accept(Component.literal("  ")
+                        .append(Component.translatable(ToolTraits.descriptionKey(trait.id()))
+                                .withStyle(ChatFormatting.DARK_GRAY)));
+            }
+        }
+
+        if (!shift) {
+            tooltip.accept(ToolTooltipBuilder.holdShift());
+            return;
+        }
+        ToolPropertiesData properties = ToolStack.getProperties(stack);
+        int max = properties.getDurability();
+        int current = Math.max(0, max - stack.getDamageValue());
+        tooltip.accept(Component.translatable("tool_stat.hephaestus_tools.durability").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(current + " / " + max).withStyle(s -> s.withColor(C_DURABILITY))));
+        tooltip.accept(Component.translatable("tool_stat.hephaestus_tools.enchantability").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(String.valueOf(properties.getEnchantability())).withStyle(ChatFormatting.WHITE)));
+    }
+}
