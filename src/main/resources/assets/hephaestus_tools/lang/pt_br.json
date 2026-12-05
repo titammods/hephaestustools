@@ -721,5 +721,17 @@
   "layout.hephaestus_tools.plate_leggings": "Calça de Placas",
   "layout.hephaestus_tools.plate_leggings.description": "Uma calça feita com duas placas de calça.",
   "layout.hephaestus_tools.plate_boots": "Botas de Placas",
-  "layout.hephaestus_tools.plate_boots.description": "Botas feitas com duas placas de botas."
+  "layout.hephaestus_tools.plate_boots.description": "Botas feitas com duas placas de botas.",
+  "gui.hephaestus_tools.build.armor": "Armadura",
+  "gui.hephaestus_tools.build.armor_toughness": "Resistência",
+  "gui.hephaestus_tools.build.knockback_resistance": "Res. a repulsão",
+  "gui.hephaestus_tools.build.enchantability": "Encantabilidade",
+  "gui.hephaestus_tools.build.stat_armor": "Armadura",
+  "gui.hephaestus_tools.build.stat_toughness": "Resistência",
+  "gui.hephaestus_tools.build.stat_knockback": "Resistência a repulsão",
+  "gui.hephaestus_tools.build.stat_enchantability": "Encantabilidade",
+  "gui.hephaestus_tools.build.help_armor": "Pontos de armadura que a peça dá enquanto vestida.",
+  "gui.hephaestus_tools.build.help_toughness": "Reduz o dano extra de golpes fortes.",
+  "gui.hephaestus_tools.build.help_knockback": "Chance de resistir a ser empurrado.",
+  "gui.hephaestus_tools.build.help_enchantability": "Quão bons são os encantamentos da mesa de encantamento."
 }

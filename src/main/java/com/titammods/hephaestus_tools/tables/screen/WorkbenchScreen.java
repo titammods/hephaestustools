@@ -1,5 +1,9 @@
 package com.titammods.hephaestus_tools.tables.screen;
 
+import com.titammods.hephaestus_tools.tools.stat.ToolStats;
+import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
+import com.titammods.hephaestus_tools.armor.ArmorBuildHandler;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.client.renderer.ToolItemRenderer;
@@ -851,6 +855,11 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             wrapped(g, tr("preview_hint"), x, y, w, .6f, INK2, 4);
         } else {
             collectTraits();
+            if (details.getItem() instanceof ModifiableArmorItem armor) {
+                y = drawArmorStatus(g, x, y, w, armor);
+                drawPartsBlock(g, x, y, w);
+                return;
+            }
             ItemStack alt = compare;
             float[] now = {ToolStack.getDurability(details), ToolStack.getMiningSpeed(details), ToolStack.getAttackDamage(details), ToolStack.getAttackSpeed(details)};
             float[] then = alt.isEmpty() ? null : new float[] {ToolStack.getDurability(alt), ToolStack.getMiningSpeed(alt),
@@ -914,7 +923,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         y += 17 + HG;
         for (int i = 0; i < parts.size(); i++) {
             var mat = materials.get(Math.min(i, materials.size() - 1));
-            var traits = ToolTraits.ofPart(mat, ToolBuildHandler.partRole(parts, i));
+            var traits = partTraits(mat, parts, i);
             int top = y;
             ItemStack partStack = parts.get(i) instanceof ToolPartItem tp ? tp.withMaterial(mat) : new ItemStack(parts.get(i));
             g.item(partStack, x, y + 1);
@@ -1900,6 +1909,45 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
     private static String fmt1(float f) { return String.format(Locale.ROOT, "%.1f", f); }
 
+    private List<ToolTraits.TraitInstance> partTraits(MaterialId mat, List<Item> parts, int index) {
+        if (details.getItem() instanceof ModifiableArmorItem armor)
+            return ArmorBuildHandler.traits(ArmorBuildHandler.partStats(List.of(mat), armor.getArmorType()));
+        return ToolTraits.ofPart(mat, ToolBuildHandler.partRole(parts, index));
+    }
+
+    private int drawArmorStatus(GuiGraphicsExtractor g, int x, int y, int w, ModifiableArmorItem armor) {
+        ToolPropertiesData now = ToolStack.getProperties(details);
+        ToolPropertiesData then = compare.isEmpty() || !(compare.getItem() instanceof ModifiableArmorItem) ? null : ToolStack.getProperties(compare);
+        boolean broken = ToolStack.isBroken(details);
+        String[] keys = {"stat_durability", "stat_armor", "stat_toughness", "stat_knockback", "stat_enchantability"};
+        String[] help = {"help_durability", "help_armor", "help_toughness", "help_knockback", "help_enchantability"};
+        float[] a = {now.getDurability(), now.getStat(ToolStats.ARMOR, 0f), now.getStat(ToolStats.ARMOR_TOUGHNESS, 0f),
+                now.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f), now.getEnchantability()};
+        float[] b = then == null ? null : new float[] {then.getDurability(), then.getStat(ToolStats.ARMOR, 0f),
+                then.getStat(ToolStats.ARMOR_TOUGHNESS, 0f), then.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f), then.getEnchantability()};
+        for (int i = 0; i < keys.length; i++) {
+            if (i == 0) inkSprite(g, spr("icon_durability"), x, y, 8);
+            text(g, tr(keys[i]), x + 11, y + 1, w - 64, .64f, broken && i > 0 && i < 4 ? INK_RED : INK2);
+            boolean whole = i == 0 || i == 4;
+            String value = i == 0
+                    ? Math.max(0, Math.round(a[0]) - ToolStack.getCurrentDamage(details)) + "/" + Math.round(a[0])
+                    : whole ? String.valueOf(Math.round(a[i])) : fmt1(a[i]);
+            textRight(g, Component.literal(value), x + w, y + 1, 40, .68f, INK);
+            if (b != null && Math.abs(b[i] - a[i]) > 0.001f) {
+                float d = b[i] - a[i];
+                String t = (d > 0 ? "+" : "") + (whole ? String.valueOf(Math.round(d)) : fmt1(d));
+                textRight(g, Component.literal(t), x + w - Math.round(font.width(value) * .68f * TEXT_BOOST) - 4, y + 1, 30, .6f, d > 0 ? INK_GREEN : INK_RED);
+            }
+            tip(x, y - 1, w, 11, tr(keys[i]), Component.literal(fmt(a[i]) + (b != null ? " → " + fmt(b[i]) : "")), tr(help[i]));
+            y += 11;
+        }
+        if (broken) {
+            text(g, Component.translatable("tooltip.hephaestus_tools.broken"), x + 11, y + 1, w - 11, .64f, INK_RED);
+            y += 11;
+        }
+        return y + 4;
+    }
+
     private void collectTraits() {
         traitDetails.clear();
         traitRows.clear();
@@ -1908,7 +1956,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         var parts = ToolBuildHandler.getToolParts(details.getItem());
         for (int i = 0; i < materials.size(); i++) {
             var mat = materials.get(i);
-            for (var trait : ToolTraits.ofPart(mat, ToolBuildHandler.partRole(parts, i))) {
+            for (var trait : partTraits(mat, parts, i)) {
                 Component traitName = ToolTooltipBuilder.traitName(trait);
                 Component traitDesc = Component.translatable(ToolTraits.descriptionKey(trait.id()));
                 Component materialName = Component.translatable(mat.translationKey());

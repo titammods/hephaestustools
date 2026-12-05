@@ -10,6 +10,7 @@ import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.jetbrains.annotations.Nullable;
 
 public class ModifiableArmorItem extends Item {
 
@@ -36,12 +38,50 @@ public class ModifiableArmorItem extends Item {
     }
 
     @Override
+    public int getMaxDamage(ItemStack stack) {
+        if (!ToolStack.isInitialized(stack)) return super.getMaxDamage(stack);
+        return ToolStack.getDurability(stack);
+    }
+
+    @Override
+    public int getDamage(ItemStack stack) {
+        if (!ToolStack.isInitialized(stack)) return super.getDamage(stack);
+        return Math.min(ToolStack.getCurrentDamage(stack), getMaxDamage(stack));
+    }
+
+    @Override
+    public void setDamage(ItemStack stack, int damage) {
+        if (!ToolStack.isInitialized(stack)) {
+            super.setDamage(stack, damage);
+            return;
+        }
+        ToolStack.getProperties(stack);
+        ArmorBuildHandler.setDamage(stack, armorType, damage);
+    }
+
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
+        if (!ToolStack.isInitialized(stack) || amount <= 0) return amount;
+        if (ToolStack.isBroken(stack)) return 0;
+        if (entity != null && entity.hasInfiniteMaterials()) return 0;
+        int remaining = getMaxDamage(stack) - getDamage(stack);
+        if (amount < remaining) return amount;
+        setDamage(stack, getMaxDamage(stack));
+        if (entity != null) entity.onEquippedItemBroken(this, armorType.getSlot());
+        return 0;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         if (!ToolStack.isInitialized(stack)) {
             tooltip.accept(Component.translatable("tooltip.hephaestus_tools.no_material")
                     .withStyle(ChatFormatting.GRAY));
             return;
+        }
+
+        if (ToolStack.isBroken(stack)) {
+            tooltip.accept(Component.translatable("tooltip.hephaestus_tools.broken").withStyle(ChatFormatting.RED));
         }
 
         Set<MaterialId> shown = new LinkedHashSet<>(ToolStack.getMaterials(stack));

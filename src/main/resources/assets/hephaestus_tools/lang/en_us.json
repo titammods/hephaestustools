@@ -725,5 +725,17 @@
   "layout.hephaestus_tools.plate_leggings": "Plate Leggings",
   "layout.hephaestus_tools.plate_leggings.description": "Leggings made from two leggings platings.",
   "layout.hephaestus_tools.plate_boots": "Plate Boots",
-  "layout.hephaestus_tools.plate_boots.description": "Boots made from two boots platings."
+  "layout.hephaestus_tools.plate_boots.description": "Boots made from two boots platings.",
+  "gui.hephaestus_tools.build.armor": "Armor",
+  "gui.hephaestus_tools.build.armor_toughness": "Toughness",
+  "gui.hephaestus_tools.build.knockback_resistance": "Knockback res.",
+  "gui.hephaestus_tools.build.enchantability": "Enchantability",
+  "gui.hephaestus_tools.build.stat_armor": "Armor",
+  "gui.hephaestus_tools.build.stat_toughness": "Toughness",
+  "gui.hephaestus_tools.build.stat_knockback": "Knockback resistance",
+  "gui.hephaestus_tools.build.stat_enchantability": "Enchantability",
+  "gui.hephaestus_tools.build.help_armor": "Armor points this piece gives while worn.",
+  "gui.hephaestus_tools.build.help_toughness": "Reduces the extra damage of strong hits.",
+  "gui.hephaestus_tools.build.help_knockback": "Chance to resist being knocked back.",
+  "gui.hephaestus_tools.build.help_enchantability": "How good the enchantments from the enchanting table are."
 }

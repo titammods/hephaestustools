@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.tables.menu;
 
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.effect.ToolEffects;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -77,7 +78,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
                 ArsenalTableLayout.OUTPUT_Y + ArsenalTableLayout.OUTPUT_ITEM_INSET) {
             @Override public boolean isActive() { return activeTab == 0 && slotsVisible(); }
             @Override public boolean mayPlace(ItemStack s) {
-                return isActive() && getItem().isEmpty() && s.getItem() instanceof ModifiableItem && ToolStack.isInitialized(s);
+                return isActive() && getItem().isEmpty() && isBuilt(s);
             }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
@@ -142,7 +143,13 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     public ItemStack output() { return slots.get(5).getItem(); }
 
+    public static boolean isBuilt(ItemStack stack) {
+        return (stack.getItem() instanceof ModifiableItem || stack.getItem() instanceof ModifiableArmorItem)
+                && ToolStack.isInitialized(stack);
+    }
+
     public static int repairPerMaterial(ItemStack tool, LivingEntity repairer) {
+        if (tool.getItem() instanceof ModifiableArmorItem) return baseRepairPerMaterial(tool);
         return Math.max(1, ToolEffects.modifyRepair(repairer, tool, baseRepairPerMaterial(tool)));
     }
 
@@ -158,6 +165,13 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     public boolean isRepairMaterial(ItemStack stack) {
         if (stack.isEmpty() || !ToolStack.isInitialized(tool())) return false;
+        if (tool().getItem() instanceof ModifiableArmorItem) {
+            for (MaterialId id : ToolStack.getMaterials(tool())) {
+                var material = MaterialManager.getInstance().getMaterial(id);
+                if (material != null && material.ingredient().test(stack)) return true;
+            }
+            return false;
+        }
         var material = MaterialManager.getInstance().getMaterial(ToolStack.getMaterial(tool(), 0));
         return material != null && material.ingredient().test(stack);
     }
@@ -167,8 +181,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         if (isRepair()) {
             if (part != 0 || !ToolStack.isInitialized(tool())) return false;
             if (swapIndexFor(tool(), stack) >= 0) return true;
-            var material = MaterialManager.getInstance().getMaterial(ToolStack.getMaterial(tool(), 0));
-            return material != null && material.ingredient().test(stack);
+            return isRepairMaterial(stack);
         }
         return part < parts().size() && stack.is(parts().get(part))
                 && stack.getItem() instanceof ToolPartItem p && !p.getMaterial(stack).isEmpty()
@@ -178,7 +191,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     protected int swapIndexFor(ItemStack tool, ItemStack stack) {
         if (tool.isEmpty() || stack.isEmpty()) return -1;
-        if (!(stack.getItem() instanceof ToolPartItem incoming)) return -1;
+        if (!(stack.getItem() instanceof ToolPartItem incoming) || !ToolAssembly.usable(stack)) return -1;
         MaterialId material = incoming.getMaterial(stack);
         if (material == null || material.isEmpty()) return -1;
         if (MaterialManager.getInstance().getMaterial(material) == null) return -1;
@@ -212,7 +225,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
     public ItemStack preview() {
         if (activeTab != 0) return ItemStack.EMPTY;
         if (isRepair()) {
-            if (!ToolStack.isInitialized(tool()) || !(tool().getItem() instanceof ModifiableItem)) return ItemStack.EMPTY;
+            if (!isBuilt(tool())) return ItemStack.EMPTY;
             for (int i = 1; i < 4; i++) if (!input(i).isEmpty()) return ItemStack.EMPTY;
             ItemStack swapped = swapResult(tool(), input(0));
             if (!swapped.isEmpty()) return swapped;

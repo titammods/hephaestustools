@@ -79,25 +79,39 @@ public class ArmorBuildHandler {
         stack.set(ModComponents.TOOL_PROPERTIES.get(), properties);
 
         int durability = properties.getDurability();
-        int damage = Math.max(0, Math.min(stack.getDamageValue(), durability - 1));
-        stack.set(ModComponents.TOOL_CONSTRUCTION.get(), construction.withDamage(damage).withBroken(false));
+        int damage = Math.max(0, Math.min(construction.damage(), durability));
+        boolean broken = damage >= durability;
+        stack.set(ModComponents.TOOL_CONSTRUCTION.get(), construction.withDamage(damage).withBroken(broken));
         stack.set(DataComponents.MAX_DAMAGE, durability);
         stack.set(DataComponents.DAMAGE, damage);
         stack.set(DataComponents.ENCHANTABLE, new Enchantable(Math.max(1, properties.getEnchantability())));
-        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(properties, type));
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(properties, type, broken));
     }
 
-    private static ItemAttributeModifiers attributes(ToolPropertiesData properties, ArmorType type) {
+    public static void setDamage(ItemStack stack, ArmorType type, int damage) {
+        ToolConstructionData old = stack.get(ModComponents.TOOL_CONSTRUCTION.get());
+        ToolPropertiesData properties = stack.get(ModComponents.TOOL_PROPERTIES.get());
+        if (old == null || properties == null) return;
+        int durability = properties.getDurability();
+        int clamped = Math.max(0, Math.min(damage, durability));
+        boolean broken = clamped >= durability;
+        stack.set(ModComponents.TOOL_CONSTRUCTION.get(), old.withDamage(clamped).withBroken(broken));
+        stack.set(DataComponents.DAMAGE, clamped);
+        if (broken != old.broken()) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(properties, type, broken));
+    }
+
+    public static ItemAttributeModifiers attributes(ToolPropertiesData properties, ArmorType type, boolean broken) {
         Identifier id = Identifier.withDefaultNamespace("armor." + type.getName());
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(type.getSlot());
+        float scale = broken ? 0f : 1f;
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
                 .add(Attributes.ARMOR,
-                        new AttributeModifier(id, properties.getStat(ToolStats.ARMOR, 0f),
+                        new AttributeModifier(id, scale * properties.getStat(ToolStats.ARMOR, 0f),
                                 AttributeModifier.Operation.ADD_VALUE), group)
                 .add(Attributes.ARMOR_TOUGHNESS,
-                        new AttributeModifier(id, properties.getStat(ToolStats.ARMOR_TOUGHNESS, 0f),
+                        new AttributeModifier(id, scale * properties.getStat(ToolStats.ARMOR_TOUGHNESS, 0f),
                                 AttributeModifier.Operation.ADD_VALUE), group);
-        float knockback = properties.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f);
+        float knockback = scale * properties.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f);
         if (knockback > 0f) {
             builder.add(Attributes.KNOCKBACK_RESISTANCE,
                     new AttributeModifier(id, knockback, AttributeModifier.Operation.ADD_VALUE), group);
