@@ -32,6 +32,7 @@ public class ArmorEffects {
         for (TraitInstance trait : traits) {
             for (ToolEffect effect : trait.definition().effects()) out.add(new ActiveEffect(effect, trait.level()));
         }
+        out.addAll(ArmorModifiers.effects(ToolStack.getModifiers(stack)));
         return out;
     }
 

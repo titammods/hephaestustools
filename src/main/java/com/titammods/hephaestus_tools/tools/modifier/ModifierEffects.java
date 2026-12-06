@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.tools.modifier;
 
+import com.titammods.hephaestus_tools.armor.ArmorModifiers;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.materials.tier.BuiltInTiers;
 import com.titammods.hephaestus_tools.tools.stat.HarvestTier;
@@ -8,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public final class ModifierEffects {
+public class ModifierEffects {
 
     private ModifierEffects() {}
 
@@ -67,6 +68,7 @@ public final class ModifierEffects {
         register(FLAME,      (stats, lvl) -> {});
         register(SWEEPING,   (stats, lvl) -> {});
         for (Identifier staffModifier : StaffModifiers.ALL) register(staffModifier, (stats, lvl) -> {});
+        for (Identifier armorModifier : ArmorModifiers.ALL) register(armorModifier, (stats, lvl) -> {});
     }
 
     private static Identifier id(String path) {

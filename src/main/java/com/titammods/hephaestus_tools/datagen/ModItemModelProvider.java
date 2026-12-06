@@ -164,7 +164,13 @@ public class ModItemModelProvider implements DataProvider {
         }
 
         for (String armor : ARMORS) {
-            futures.add(DataProvider.saveStable(cache, armorClientItem(armor), itemPath.json(id(armor))));
+            JsonObject overlay = new JsonObject();
+            overlay.addProperty("parent", "minecraft:item/generated");
+            JsonObject textures = new JsonObject();
+            textures.addProperty("particle", NS + ":item/armor/" + armor + "_plating");
+            overlay.add("textures", textures);
+            futures.add(DataProvider.saveStable(cache, overlay, modelItemPath.json(id("tool/" + armor + "_overlay"))));
+            futures.add(DataProvider.saveStable(cache, toolClientItem(armor), itemPath.json(id(armor))));
         }
 
         for (String plain : PLAIN_ITEMS) {
@@ -225,24 +231,6 @@ public class ModItemModelProvider implements DataProvider {
         tint.addProperty("type", PART_TINT);
         tint.addProperty("index", 0);
         tints.add(tint);
-        model.add("tints", tints);
-
-        JsonObject j = new JsonObject();
-        j.add("model", model);
-        return j;
-    }
-
-    private JsonObject armorClientItem(String armor) {
-        JsonObject model = new JsonObject();
-        model.addProperty("type", "minecraft:model");
-        model.addProperty("model", NS + ":item/" + armor);
-        JsonArray tints = new JsonArray();
-        for (int i = 0; i < 2; i++) {
-            JsonObject tint = new JsonObject();
-            tint.addProperty("type", TOOL_TINT);
-            tint.addProperty("index", i);
-            tints.add(tint);
-        }
         model.add("tints", tints);
 
         JsonObject j = new JsonObject();

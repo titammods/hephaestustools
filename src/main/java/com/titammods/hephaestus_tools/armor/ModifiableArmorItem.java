@@ -105,6 +105,8 @@ public class ModifiableArmorItem extends Item {
             }
         }
 
+        for (Component line : ToolTooltipBuilder.modifiers(stack, shift)) tooltip.accept(line);
+
         if (!shift) {
             tooltip.accept(ToolTooltipBuilder.holdShift());
             return;

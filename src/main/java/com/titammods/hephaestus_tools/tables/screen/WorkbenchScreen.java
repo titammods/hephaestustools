@@ -54,6 +54,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private static final int EDGE = 0xFF373737, EDGE_DIM = 0xFF2B2B2B;
@@ -1977,15 +1978,22 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private int categoryColor(ToolUpgrade up) {
         var r = up.roles();
         if (r.size() > 1) return 0xFF55FFFF;
+        if (isArmor(r)) return 0xFF8FB0FF;
         if (r.contains(ToolRole.MAGIC)) return 0xFFC8A2FF;
         if (r.contains(ToolRole.COMBAT)) return 0xFFFF5555;
         if (r.contains(ToolRole.MINING)) return 0xFF55FF55;
         return 0xFFFFFF55;
     }
 
+    private static boolean isArmor(Set<ToolRole> roles) {
+        return roles.contains(ToolRole.ARMOR) || roles.contains(ToolRole.HELMET) || roles.contains(ToolRole.CHESTPLATE)
+                || roles.contains(ToolRole.LEGGINGS) || roles.contains(ToolRole.BOOTS);
+    }
+
     private String categoryKey(ToolUpgrade up) {
         var r = up.roles();
         if (r.size() > 1) return "cat_utility";
+        if (isArmor(r)) return "cat_armor";
         if (r.contains(ToolRole.MAGIC)) return "cat_magic";
         if (r.contains(ToolRole.COMBAT)) return "cat_combat";
         if (r.contains(ToolRole.MINING)) return "cat_mining";

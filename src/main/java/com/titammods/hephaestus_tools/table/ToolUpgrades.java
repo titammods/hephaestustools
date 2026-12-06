@@ -1,5 +1,7 @@
 package com.titammods.hephaestus_tools.table;
 
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
+import com.titammods.hephaestus_tools.armor.ArmorModifiers;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.registry.ModItems;
@@ -22,7 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-public final class ToolUpgrades {
+public class ToolUpgrades {
 
     private ToolUpgrades() {}
 
@@ -31,6 +33,7 @@ public final class ToolUpgrades {
     public static final int[] SLOT_UNLOCK_LEVEL = {0, 0, 10, 20, 30};
 
     public static int unlockedSlots(ItemStack tool) {
+        if (tool.getItem() instanceof ModifiableArmorItem) return MAX_MODIFIER_SLOTS;
         int lvl = ToolXp.getLevel(tool), n = 0;
         for (int need : SLOT_UNLOCK_LEVEL) if (lvl >= need) n++;
         return Math.min(MAX_MODIFIER_SLOTS, Math.max(n, usedSlots(tool)));
@@ -51,7 +54,11 @@ public final class ToolUpgrades {
             Map.entry("corrosive_infusion",   Set.of("destructive_infusion", "steadfast_infusion", "vengeful_infusion")),
             Map.entry("destructive_infusion", Set.of("corrosive_infusion", "steadfast_infusion", "vengeful_infusion")),
             Map.entry("steadfast_infusion",   Set.of("corrosive_infusion", "destructive_infusion", "vengeful_infusion")),
-            Map.entry("vengeful_infusion",    Set.of("corrosive_infusion", "destructive_infusion", "steadfast_infusion")));
+            Map.entry("vengeful_infusion",    Set.of("corrosive_infusion", "destructive_infusion", "steadfast_infusion")),
+            Map.entry("protection",            Set.of("fire_resistance", "blast_protection", "projectile_protection")),
+            Map.entry("fire_resistance",       Set.of("protection", "blast_protection", "projectile_protection")),
+            Map.entry("blast_protection",      Set.of("protection", "fire_resistance", "projectile_protection")),
+            Map.entry("projectile_protection", Set.of("protection", "fire_resistance", "blast_protection")));
 
     private static final Map<Item, Set<ToolRole>> TOOL_ROLES = new HashMap<>();
     private static boolean built = false;
@@ -111,6 +118,11 @@ public final class ToolUpgrades {
         role(ModItems.MACE.get(), ToolRole.COMBAT);
         role(ModItems.SPEAR.get(), ToolRole.COMBAT);
         role(ModItems.BOW.get(), ToolRole.COMBAT);
+        ArmorModifiers.addUpgrades(REGISTRY);
+        for (Item armor : List.of(ModItems.PLATE_HELMET.get(), ModItems.PLATE_CHESTPLATE.get(),
+                ModItems.PLATE_LEGGINGS.get(), ModItems.PLATE_BOOTS.get())) {
+            TOOL_ROLES.put(armor, EnumSet.copyOf(ArmorModifiers.rolesFor(((ModifiableArmorItem) armor).getArmorType())));
+        }
         if (NeoVitaeCompat.LOADED) {
             StaffModifiers.addUpgrades(REGISTRY);
             role(NeoVitaeCompat.STAFF.get(), ToolRole.MAGIC);
@@ -220,7 +232,8 @@ public final class ToolUpgrades {
     }
 
     private static boolean check(Player p, ItemStack tool, ToolUpgrade up, boolean loose) {
-        if (p == null || !(tool.getItem() instanceof ModifiableItem) || !ToolStack.isInitialized(tool)
+        if (p == null || !(tool.getItem() instanceof ModifiableItem || tool.getItem() instanceof ModifiableArmorItem)
+                || !ToolStack.isInitialized(tool)
                 || tool.getCount() != 1 || !availableFor(tool.getItem()).contains(up)) return false;
         if (hasIncompatible(tool, up)) return false;
         int lvl = currentLevel(tool, up);

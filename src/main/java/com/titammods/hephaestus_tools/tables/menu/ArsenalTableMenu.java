@@ -55,7 +55,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(be.getUpgradeSlot(), 0, 112, 56) {
             @Override public boolean isActive() { return activeTab != 0 && slotsVisible(); }
             @Override public boolean mayPlace(ItemStack s) {
-                return isActive() && s.getItem() instanceof ModifiableItem && ToolStack.isInitialized(s);
+                return isActive() && isBuilt(s);
             }
         });
         int[][] positions = ArsenalTableLayout.hexSlotPositions();
