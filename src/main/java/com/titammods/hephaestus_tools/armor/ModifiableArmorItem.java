@@ -1,5 +1,7 @@
 package com.titammods.hephaestus_tools.armor;
 
+import com.titammods.hephaestus_tools.table.ToolXp;
+import com.titammods.hephaestus_tools.table.ToolMastery;
 import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -82,6 +84,14 @@ public class ModifiableArmorItem extends Item {
 
         if (ToolStack.isBroken(stack)) {
             tooltip.accept(Component.translatable("tooltip.hephaestus_tools.broken").withStyle(ChatFormatting.RED));
+        }
+
+        int level = ToolXp.getLevel(stack);
+        tooltip.accept(Component.translatable("tooltip.hephaestus_tools.level", level,
+                Component.translatable(ToolXp.rankKey(level))).withStyle(ChatFormatting.GOLD));
+        String mastery = ToolMastery.selected(stack);
+        if (!mastery.isEmpty()) {
+            tooltip.accept(Component.translatable("mastery.hephaestus_tools." + mastery).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 
         Set<MaterialId> shown = new LinkedHashSet<>(ToolStack.getMaterials(stack));

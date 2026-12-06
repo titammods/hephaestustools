@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.table;
 
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.core.component.DataComponents;
@@ -14,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public final class ToolMastery {
+public class ToolMastery {
 
     private ToolMastery() {}
 
@@ -32,7 +33,11 @@ public final class ToolMastery {
             Map.entry("dagger", List.of("backstab", "flurry", "assassin")),
             Map.entry("sword", List.of("duelist", "executioner", "blade_dance")),
             Map.entry("cleaver", List.of("butcher", "crushing_blow", "bloodlust")),
-            Map.entry("staff", List.of("hemomancer", "sigil_weaver", "soul_reaver"))
+            Map.entry("staff", List.of("hemomancer", "sigil_weaver", "soul_reaver")),
+            Map.entry("plate_helmet", List.of("clarity", "vigilance", "iron_will")),
+            Map.entry("plate_chestplate", List.of("bastion", "retaliation", "second_wind")),
+            Map.entry("plate_leggings", List.of("stride", "anchor", "evasion")),
+            Map.entry("plate_boots", List.of("featherstep", "stomp", "wavewalker"))
     );
 
     private static final Set<String> OFFERED =
@@ -51,7 +56,7 @@ public final class ToolMastery {
     }
 
     public static boolean choose(ItemStack tool, int index) {
-        if (tool.getCount() != 1 || !(tool.getItem() instanceof ModifiableItem)
+        if (tool.getCount() != 1 || !(tool.getItem() instanceof ModifiableItem || tool.getItem() instanceof ModifiableArmorItem)
                 || !ToolStack.isInitialized(tool) || !selected(tool).isEmpty()) return false;
         if (ToolXp.getLevel(tool) < MasteryLevel.T1) return false;
         List<String> paths = forTool(tool.getItem());

@@ -33,7 +33,6 @@ public class ToolUpgrades {
     public static final int[] SLOT_UNLOCK_LEVEL = {0, 0, 10, 20, 30};
 
     public static int unlockedSlots(ItemStack tool) {
-        if (tool.getItem() instanceof ModifiableArmorItem) return MAX_MODIFIER_SLOTS;
         int lvl = ToolXp.getLevel(tool), n = 0;
         for (int need : SLOT_UNLOCK_LEVEL) if (lvl >= need) n++;
         return Math.min(MAX_MODIFIER_SLOTS, Math.max(n, usedSlots(tool)));

@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.table;
 
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.api.event.ToolXpEvent;
 import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.common.NeoForge;
 
-public final class ToolXp {
+public class ToolXp {
 
     private ToolXp() {}
 
@@ -50,7 +51,8 @@ public final class ToolXp {
     }
 
     public static void addXp(ItemStack tool, ServerPlayer player, int amount) {
-        if (amount <= 0 || !(tool.getItem() instanceof ModifiableItem) || !ToolStack.isInitialized(tool)) return;
+        if (amount <= 0 || !(tool.getItem() instanceof ModifiableItem || tool.getItem() instanceof ModifiableArmorItem)
+                || !ToolStack.isInitialized(tool)) return;
         int oldLvl = getLevel(tool);
         if (oldLvl >= MAX_LEVEL) return;
         ToolXpEvent event = NeoForge.EVENT_BUS.post(new ToolXpEvent(tool, player, amount));
