@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "type": "hephaestus_tools:damage_reduction",
+      "amount": [
+        0.03,
+        0.05
+      ]
+    }
+  ],
+  "max_level": 2
+}

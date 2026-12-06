@@ -28,24 +28,28 @@
     "durability": 240
   },
   "helmet_stats": {
+    "trait": "aquatic",
     "durability": 341,
     "armor": 3.0,
     "toughness": 1.0,
     "enchantability": 14
   },
   "chestplate_stats": {
+    "trait": "aquatic",
     "durability": 496,
     "armor": 8.0,
     "toughness": 1.0,
     "enchantability": 14
   },
   "leggings_stats": {
+    "trait": "aquatic",
     "durability": 465,
     "armor": 6.0,
     "toughness": 1.0,
     "enchantability": 14
   },
   "boots_stats": {
+    "trait": "aquatic",
     "durability": 403,
     "armor": 3.0,
     "toughness": 1.0,

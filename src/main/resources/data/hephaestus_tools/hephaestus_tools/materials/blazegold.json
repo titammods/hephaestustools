@@ -28,24 +28,28 @@
     "durability": 160
   },
   "helmet_stats": {
+    "trait": "fireproof",
     "durability": 286,
     "armor": 3.0,
     "toughness": 1.0,
     "enchantability": 18
   },
   "chestplate_stats": {
+    "trait": "fireproof",
     "durability": 416,
     "armor": 8.0,
     "toughness": 1.0,
     "enchantability": 18
   },
   "leggings_stats": {
+    "trait": "fireproof",
     "durability": 390,
     "armor": 6.0,
     "toughness": 1.0,
     "enchantability": 18
   },
   "boots_stats": {
+    "trait": "fireproof",
     "durability": 338,
     "armor": 3.0,
     "toughness": 1.0,

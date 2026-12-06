@@ -23,21 +23,25 @@
     "durability": 60
   },
   "helmet_stats": {
+    "trait": "deflecting",
     "durability": 154,
     "armor": 2.0,
     "enchantability": 14
   },
   "chestplate_stats": {
+    "trait": "deflecting",
     "durability": 224,
     "armor": 6.0,
     "enchantability": 14
   },
   "leggings_stats": {
+    "trait": "deflecting",
     "durability": 210,
     "armor": 5.0,
     "enchantability": 14
   },
   "boots_stats": {
+    "trait": "deflecting",
     "durability": 182,
     "armor": 2.0,
     "enchantability": 14

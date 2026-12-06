@@ -23,24 +23,28 @@
     "durability": 150
   },
   "helmet_stats": {
+    "trait": "spiked",
     "durability": 275,
     "armor": 3.0,
     "toughness": 1.0,
     "enchantability": 12
   },
   "chestplate_stats": {
+    "trait": "spiked",
     "durability": 400,
     "armor": 8.0,
     "toughness": 1.0,
     "enchantability": 12
   },
   "leggings_stats": {
+    "trait": "spiked",
     "durability": 375,
     "armor": 6.0,
     "toughness": 1.0,
     "enchantability": 12
   },
   "boots_stats": {
+    "trait": "spiked",
     "durability": 325,
     "armor": 3.0,
     "toughness": 1.0,

@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "type": "hephaestus_tools:damage_reduction",
+      "amount": [
+        0.1,
+        0.18
+      ],
+      "damage_tag": "minecraft:is_fire"
+    }
+  ],
+  "max_level": 2
+}

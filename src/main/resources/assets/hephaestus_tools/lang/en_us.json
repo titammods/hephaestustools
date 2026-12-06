@@ -737,5 +737,17 @@
   "gui.hephaestus_tools.build.help_armor": "Armor points this piece gives while worn.",
   "gui.hephaestus_tools.build.help_toughness": "Reduces the extra damage of strong hits.",
   "gui.hephaestus_tools.build.help_knockback": "Chance to resist being knocked back.",
-  "gui.hephaestus_tools.build.help_enchantability": "How good the enchantments from the enchanting table are."
+  "gui.hephaestus_tools.build.help_enchantability": "How good the enchantments from the enchanting table are.",
+  "trait.hephaestus_tools.bulwark": "Bulwark",
+  "trait.hephaestus_tools.bulwark.desc": "Reduces all incoming damage a little.",
+  "trait.hephaestus_tools.fireproof": "Fireproof",
+  "trait.hephaestus_tools.fireproof.desc": "Reduces fire and lava damage.",
+  "trait.hephaestus_tools.blast_guard": "Blast Guard",
+  "trait.hephaestus_tools.blast_guard.desc": "Reduces explosion damage.",
+  "trait.hephaestus_tools.deflecting": "Deflecting",
+  "trait.hephaestus_tools.deflecting.desc": "Reduces projectile damage.",
+  "trait.hephaestus_tools.spiked": "Spiked",
+  "trait.hephaestus_tools.spiked.desc": "Chance to hurt melee attackers.",
+  "trait.hephaestus_tools.aquatic": "Aquatic",
+  "trait.hephaestus_tools.aquatic.desc": "Grants water breathing while worn."
 }

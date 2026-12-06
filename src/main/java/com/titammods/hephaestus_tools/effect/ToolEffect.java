@@ -3,6 +3,7 @@ package com.titammods.hephaestus_tools.effect;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.titammods.hephaestus_tools.tools.modifier.ModifierStatContext;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 
@@ -63,4 +64,10 @@ public interface ToolEffect {
     }
 
     default void modifyDrops(EffectContext context, List<ItemEntity> drops, int level) {}
+
+    default float modifyIncomingDamage(EffectContext context, DamageSource source, float amount, int level) {
+        return amount;
+    }
+
+    default void wornTick(EffectContext context, int level) {}
 }

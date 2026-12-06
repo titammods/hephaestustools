@@ -1,0 +1,8 @@
+{
+  "effects": [
+    {
+      "type": "hephaestus_tools:worn_effect",
+      "effect": "minecraft:water_breathing"
+    }
+  ]
+}

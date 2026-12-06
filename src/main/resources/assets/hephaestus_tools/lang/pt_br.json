@@ -733,5 +733,17 @@
   "gui.hephaestus_tools.build.help_armor": "Pontos de armadura que a peça dá enquanto vestida.",
   "gui.hephaestus_tools.build.help_toughness": "Reduz o dano extra de golpes fortes.",
   "gui.hephaestus_tools.build.help_knockback": "Chance de resistir a ser empurrado.",
-  "gui.hephaestus_tools.build.help_enchantability": "Quão bons são os encantamentos da mesa de encantamento."
+  "gui.hephaestus_tools.build.help_enchantability": "Quão bons são os encantamentos da mesa de encantamento.",
+  "trait.hephaestus_tools.bulwark": "Baluarte",
+  "trait.hephaestus_tools.bulwark.desc": "Reduz um pouco todo dano recebido.",
+  "trait.hephaestus_tools.fireproof": "Ignífugo",
+  "trait.hephaestus_tools.fireproof.desc": "Reduz dano de fogo e lava.",
+  "trait.hephaestus_tools.blast_guard": "Antiexplosão",
+  "trait.hephaestus_tools.blast_guard.desc": "Reduz dano de explosões.",
+  "trait.hephaestus_tools.deflecting": "Defletor",
+  "trait.hephaestus_tools.deflecting.desc": "Reduz dano de projéteis.",
+  "trait.hephaestus_tools.spiked": "Espinhoso",
+  "trait.hephaestus_tools.spiked.desc": "Chance de ferir quem ataca corpo a corpo.",
+  "trait.hephaestus_tools.aquatic": "Aquático",
+  "trait.hephaestus_tools.aquatic.desc": "Respiração aquática enquanto vestida."
 }

@@ -13,7 +13,10 @@ import com.titammods.hephaestus_tools.effect.scales.WearScale;
 import com.titammods.hephaestus_tools.effect.types.BonusDamageEffect;
 import com.titammods.hephaestus_tools.effect.types.BreakSpeedEffect;
 import com.titammods.hephaestus_tools.effect.types.BeheadEffect;
+import com.titammods.hephaestus_tools.effect.types.DamageReductionEffect;
 import com.titammods.hephaestus_tools.effect.types.IndestructibleEffect;
+import com.titammods.hephaestus_tools.effect.types.ReflectDamageEffect;
+import com.titammods.hephaestus_tools.effect.types.WornEffect;
 import com.titammods.hephaestus_tools.effect.types.PullItemsEffect;
 import com.titammods.hephaestus_tools.effect.types.RepairEffect;
 import com.titammods.hephaestus_tools.effect.types.StatAddEffect;
@@ -26,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-public final class EffectRegistries {
+public class EffectRegistries {
 
     public static final ResourceKey<Registry<MapCodec<? extends ToolEffect>>> EFFECT_TYPE_KEY = key("effect_type");
     public static final ResourceKey<Registry<MapCodec<? extends EffectScale>>> SCALE_TYPE_KEY = key("effect_scale");
@@ -51,6 +54,9 @@ public final class EffectRegistries {
     public static final Supplier<MapCodec<PullItemsEffect>> PULL_ITEMS = EFFECT_TYPES.register("pull_items", () -> PullItemsEffect.CODEC);
     public static final Supplier<MapCodec<BeheadEffect>> BEHEAD = EFFECT_TYPES.register("behead", () -> BeheadEffect.CODEC);
     public static final Supplier<MapCodec<IndestructibleEffect>> INDESTRUCTIBLE = EFFECT_TYPES.register("indestructible", () -> IndestructibleEffect.CODEC);
+    public static final Supplier<MapCodec<DamageReductionEffect>> DAMAGE_REDUCTION = EFFECT_TYPES.register("damage_reduction", () -> DamageReductionEffect.CODEC);
+    public static final Supplier<MapCodec<ReflectDamageEffect>> REFLECT_DAMAGE = EFFECT_TYPES.register("reflect_damage", () -> ReflectDamageEffect.CODEC);
+    public static final Supplier<MapCodec<WornEffect>> WORN_EFFECT = EFFECT_TYPES.register("worn_effect", () -> WornEffect.CODEC);
 
     public static final Supplier<MapCodec<DepthScale>> DEPTH = SCALE_TYPES.register("depth", () -> DepthScale.CODEC);
     public static final Supplier<MapCodec<WearScale>> WEAR = SCALE_TYPES.register("wear", () -> WearScale.CODEC);

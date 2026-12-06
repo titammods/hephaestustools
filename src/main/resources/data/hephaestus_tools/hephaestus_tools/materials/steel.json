@@ -32,24 +32,28 @@
     "durability": 150
   },
   "helmet_stats": {
+    "trait": "deflecting",
     "durability": 275,
     "armor": 3.0,
     "toughness": 1.0,
     "enchantability": 10
   },
   "chestplate_stats": {
+    "trait": "deflecting",
     "durability": 400,
     "armor": 8.0,
     "toughness": 1.0,
     "enchantability": 10
   },
   "leggings_stats": {
+    "trait": "deflecting",
     "durability": 375,
     "armor": 6.0,
     "toughness": 1.0,
     "enchantability": 10
   },
   "boots_stats": {
+    "trait": "deflecting",
     "durability": 325,
     "armor": 3.0,
     "toughness": 1.0,
