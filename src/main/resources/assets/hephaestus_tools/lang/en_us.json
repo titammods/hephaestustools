@@ -869,5 +869,13 @@
   "mastery.hephaestus_tools.stomp": "Stomp",
   "mastery.hephaestus_tools.stomp.desc": "Landing from more than 3 blocks damages nearby mobs based on the fall height.",
   "mastery.hephaestus_tools.wavewalker": "Wavewalker",
-  "mastery.hephaestus_tools.wavewalker.desc": "In water, move 20% / 40% / 60% faster."
+  "mastery.hephaestus_tools.wavewalker.desc": "In water, move 20% / 40% / 60% faster.",
+  "trait.hephaestus_tools.cushioned": "Cushioned",
+  "trait.hephaestus_tools.cushioned.desc": "Reduces fall damage.",
+  "trait.hephaestus_tools.enduring": "Enduring",
+  "trait.hephaestus_tools.enduring.desc": "Chance to not lose durability when hit.",
+  "trait.hephaestus_tools.charged": "Charged",
+  "trait.hephaestus_tools.charged.desc": "Chance to shock melee attackers.",
+  "trait.hephaestus_tools.hallowed": "Hallowed",
+  "trait.hephaestus_tools.hallowed.desc": "Reduces damage from undead."
 }

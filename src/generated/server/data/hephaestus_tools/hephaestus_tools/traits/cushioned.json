@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "type": "hephaestus_tools:damage_reduction",
+      "amount": [
+        0.15,
+        0.25
+      ],
+      "damage_tag": "minecraft:is_fall"
+    }
+  ],
+  "max_level": 2
+}

@@ -31,21 +31,25 @@
   "helmet_stats": {
     "durability": 176,
     "armor": 2.0,
-    "enchantability": 12
+    "enchantability": 12,
+    "trait": "bulwark"
   },
   "chestplate_stats": {
     "durability": 256,
     "armor": 6.0,
-    "enchantability": 12
+    "enchantability": 12,
+    "trait": "bulwark"
   },
   "leggings_stats": {
     "durability": 240,
     "armor": 5.0,
-    "enchantability": 12
+    "enchantability": 12,
+    "trait": "bulwark"
   },
   "boots_stats": {
     "durability": 208,
     "armor": 2.0,
-    "enchantability": 12
+    "enchantability": 12,
+    "trait": "bulwark"
   }
 }

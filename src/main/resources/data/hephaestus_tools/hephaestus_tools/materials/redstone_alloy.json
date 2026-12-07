@@ -40,21 +40,25 @@
   "helmet_stats": {
     "durability": 154,
     "armor": 2.0,
-    "enchantability": 16
+    "enchantability": 16,
+    "trait": "cushioned"
   },
   "chestplate_stats": {
     "durability": 224,
-    "armor": 6.0,
-    "enchantability": 16
+    "armor": 5.5,
+    "enchantability": 16,
+    "trait": "cushioned"
   },
   "leggings_stats": {
     "durability": 210,
-    "armor": 5.0,
-    "enchantability": 16
+    "armor": 4.5,
+    "enchantability": 16,
+    "trait": "cushioned"
   },
   "boots_stats": {
     "durability": 182,
     "armor": 2.0,
-    "enchantability": 16
+    "enchantability": 16,
+    "trait": "cushioned"
   }
 }

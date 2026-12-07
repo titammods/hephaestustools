@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.effect;
 
+import com.titammods.hephaestus_tools.effect.types.WearReductionEffect;
 import com.mojang.serialization.MapCodec;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.effect.conditions.EquippedCondition;
@@ -57,6 +58,7 @@ public class EffectRegistries {
     public static final Supplier<MapCodec<DamageReductionEffect>> DAMAGE_REDUCTION = EFFECT_TYPES.register("damage_reduction", () -> DamageReductionEffect.CODEC);
     public static final Supplier<MapCodec<ReflectDamageEffect>> REFLECT_DAMAGE = EFFECT_TYPES.register("reflect_damage", () -> ReflectDamageEffect.CODEC);
     public static final Supplier<MapCodec<WornEffect>> WORN_EFFECT = EFFECT_TYPES.register("worn_effect", () -> WornEffect.CODEC);
+    public static final Supplier<MapCodec<WearReductionEffect>> WEAR_REDUCTION = EFFECT_TYPES.register("wear_reduction", () -> WearReductionEffect.CODEC);
 
     public static final Supplier<MapCodec<DepthScale>> DEPTH = SCALE_TYPES.register("depth", () -> DepthScale.CODEC);
     public static final Supplier<MapCodec<WearScale>> WEAR = SCALE_TYPES.register("wear", () -> WearScale.CODEC);

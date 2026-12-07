@@ -23,27 +23,27 @@
     "durability": 40
   },
   "helmet_stats": {
-    "trait": "blast_guard",
     "durability": 154,
     "armor": 2.0,
-    "enchantability": 15
+    "enchantability": 15,
+    "trait": "bulwark"
   },
   "chestplate_stats": {
-    "trait": "blast_guard",
     "durability": 224,
     "armor": 6.0,
-    "enchantability": 15
+    "enchantability": 15,
+    "trait": "bulwark"
   },
   "leggings_stats": {
-    "trait": "blast_guard",
     "durability": 210,
     "armor": 5.0,
-    "enchantability": 15
+    "enchantability": 15,
+    "trait": "bulwark"
   },
   "boots_stats": {
-    "trait": "blast_guard",
     "durability": 182,
     "armor": 2.0,
-    "enchantability": 15
+    "enchantability": 15,
+    "trait": "bulwark"
   }
 }

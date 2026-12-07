@@ -34,29 +34,33 @@
   "helmet_stats": {
     "durability": 506,
     "armor": 4.0,
-    "toughness": 4.0,
-    "knockback_resistance": 0.15,
-    "enchantability": 32
+    "toughness": 4.5,
+    "knockback_resistance": 0.2,
+    "enchantability": 32,
+    "traits": [{"id": "bulwark"}, {"id": "unbreakable"}]
   },
   "chestplate_stats": {
     "durability": 736,
-    "armor": 9.0,
-    "toughness": 4.0,
-    "knockback_resistance": 0.15,
-    "enchantability": 32
+    "armor": 11.0,
+    "toughness": 4.5,
+    "knockback_resistance": 0.2,
+    "enchantability": 32,
+    "traits": [{"id": "bulwark"}, {"id": "unbreakable"}]
   },
   "leggings_stats": {
     "durability": 690,
-    "armor": 7.0,
-    "toughness": 4.0,
-    "knockback_resistance": 0.15,
-    "enchantability": 32
+    "armor": 9.0,
+    "toughness": 4.5,
+    "knockback_resistance": 0.2,
+    "enchantability": 32,
+    "traits": [{"id": "bulwark"}, {"id": "unbreakable"}]
   },
   "boots_stats": {
     "durability": 598,
-    "armor": 4.0,
-    "toughness": 4.0,
-    "knockback_resistance": 0.15,
-    "enchantability": 32
+    "armor": 3.5,
+    "toughness": 4.5,
+    "knockback_resistance": 0.2,
+    "enchantability": 32,
+    "traits": [{"id": "bulwark"}, {"id": "unbreakable"}]
   }
 }

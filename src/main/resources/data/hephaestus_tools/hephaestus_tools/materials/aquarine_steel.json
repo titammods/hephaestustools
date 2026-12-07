@@ -28,31 +28,35 @@
     "durability": 240
   },
   "helmet_stats": {
-    "trait": "aquatic",
     "durability": 341,
     "armor": 3.0,
-    "toughness": 1.0,
-    "enchantability": 14
+    "toughness": 2.2,
+    "knockback_resistance": 0.02,
+    "enchantability": 14,
+    "trait": "aquatic"
   },
   "chestplate_stats": {
-    "trait": "aquatic",
     "durability": 496,
     "armor": 8.0,
-    "toughness": 1.0,
-    "enchantability": 14
+    "toughness": 2.2,
+    "knockback_resistance": 0.02,
+    "enchantability": 14,
+    "trait": "aquatic"
   },
   "leggings_stats": {
-    "trait": "aquatic",
     "durability": 465,
-    "armor": 6.0,
-    "toughness": 1.0,
-    "enchantability": 14
+    "armor": 6.5,
+    "toughness": 2.2,
+    "knockback_resistance": 0.02,
+    "enchantability": 14,
+    "trait": "aquatic"
   },
   "boots_stats": {
-    "trait": "aquatic",
     "durability": 403,
-    "armor": 3.0,
-    "toughness": 1.0,
-    "enchantability": 14
+    "armor": 2.5,
+    "toughness": 2.2,
+    "knockback_resistance": 0.02,
+    "enchantability": 14,
+    "trait": "aquatic"
   }
 }

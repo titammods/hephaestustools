@@ -1,5 +1,8 @@
 package com.titammods.hephaestus_tools.armor;
 
+import com.titammods.hephaestus_tools.effect.types.WearReductionEffect;
+import com.titammods.hephaestus_tools.effect.types.IndestructibleEffect;
+import com.titammods.hephaestus_tools.effect.ActiveEffect;
 import com.titammods.hephaestus_tools.table.ToolXp;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
@@ -58,6 +61,12 @@ public class ModifiableArmorItem extends Item {
         if (!ToolStack.isInitialized(stack) || amount <= 0) return amount;
         if (ToolStack.isBroken(stack)) return 0;
         if (entity != null && entity.hasInfiniteMaterials()) return 0;
+        float skip = 0f;
+        for (ActiveEffect active : ArmorEffects.collect(stack)) {
+            if (active.effect() instanceof IndestructibleEffect) return 0;
+            if (active.effect() instanceof WearReductionEffect wear) skip += wear.chance().get(active.level());
+        }
+        if (skip > 0f && (entity != null ? entity.getRandom().nextFloat() : Math.random()) < skip) return 0;
         int remaining = getMaxDamage(stack) - getDamage(stack);
         if (amount < remaining) return amount;
         setDamage(stack, getMaxDamage(stack));

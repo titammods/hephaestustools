@@ -865,5 +865,13 @@
   "mastery.hephaestus_tools.stomp": "Pisão",
   "mastery.hephaestus_tools.stomp.desc": "Cair de mais de 3 blocos causa dano nos mobs próximos conforme a altura da queda.",
   "mastery.hephaestus_tools.wavewalker": "Andarilho das Ondas",
-  "mastery.hephaestus_tools.wavewalker.desc": "Na água, se move 20% / 40% / 60% mais rápido."
+  "mastery.hephaestus_tools.wavewalker.desc": "Na água, se move 20% / 40% / 60% mais rápido.",
+  "trait.hephaestus_tools.cushioned": "Amortecido",
+  "trait.hephaestus_tools.cushioned.desc": "Reduz dano de queda.",
+  "trait.hephaestus_tools.enduring": "Resistente",
+  "trait.hephaestus_tools.enduring.desc": "Chance de não perder durabilidade ao ser atingido.",
+  "trait.hephaestus_tools.charged": "Carregado",
+  "trait.hephaestus_tools.charged.desc": "Chance de dar choque em quem ataca corpo a corpo.",
+  "trait.hephaestus_tools.hallowed": "Sagrado",
+  "trait.hephaestus_tools.hallowed.desc": "Reduz dano de mortos-vivos."
 }

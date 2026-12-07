@@ -46,35 +46,35 @@
     ]
   },
   "helmet_stats": {
-    "trait": "fireproof",
     "durability": 374,
     "armor": 3.0,
-    "toughness": 2.0,
-    "knockback_resistance": 0.05,
-    "enchantability": 14
+    "toughness": 3.0,
+    "knockback_resistance": 0.1,
+    "enchantability": 14,
+    "trait": "fireproof"
   },
   "chestplate_stats": {
-    "trait": "fireproof",
     "durability": 544,
     "armor": 8.0,
-    "toughness": 2.0,
-    "knockback_resistance": 0.05,
-    "enchantability": 14
+    "toughness": 3.0,
+    "knockback_resistance": 0.1,
+    "enchantability": 14,
+    "trait": "fireproof"
   },
   "leggings_stats": {
-    "trait": "fireproof",
     "durability": 510,
-    "armor": 6.0,
-    "toughness": 2.0,
-    "knockback_resistance": 0.05,
-    "enchantability": 14
+    "armor": 6.5,
+    "toughness": 3.0,
+    "knockback_resistance": 0.1,
+    "enchantability": 14,
+    "trait": "fireproof"
   },
   "boots_stats": {
-    "trait": "fireproof",
     "durability": 442,
-    "armor": 3.0,
-    "toughness": 2.0,
-    "knockback_resistance": 0.05,
-    "enchantability": 14
+    "armor": 2.5,
+    "toughness": 3.0,
+    "knockback_resistance": 0.1,
+    "enchantability": 14,
+    "trait": "fireproof"
   }
 }

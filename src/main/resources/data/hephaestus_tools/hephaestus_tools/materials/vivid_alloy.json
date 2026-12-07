@@ -33,26 +33,30 @@
   },
   "helmet_stats": {
     "durability": 264,
-    "armor": 3.0,
-    "toughness": 1.0,
-    "enchantability": 20
+    "armor": 2.5,
+    "toughness": 1.7,
+    "enchantability": 20,
+    "trait": "charged"
   },
   "chestplate_stats": {
     "durability": 384,
-    "armor": 8.0,
-    "toughness": 1.0,
-    "enchantability": 20
+    "armor": 7.5,
+    "toughness": 1.7,
+    "enchantability": 20,
+    "trait": "charged"
   },
   "leggings_stats": {
     "durability": 360,
-    "armor": 6.0,
-    "toughness": 1.0,
-    "enchantability": 20
+    "armor": 6.5,
+    "toughness": 1.7,
+    "enchantability": 20,
+    "trait": "charged"
   },
   "boots_stats": {
     "durability": 312,
-    "armor": 3.0,
-    "toughness": 1.0,
-    "enchantability": 20
+    "armor": 2.5,
+    "toughness": 1.7,
+    "enchantability": 20,
+    "trait": "charged"
   }
 }

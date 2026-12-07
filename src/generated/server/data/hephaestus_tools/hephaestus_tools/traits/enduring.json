@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "type": "hephaestus_tools:wear_reduction",
+      "chance": [
+        0.15,
+        0.25
+      ]
+    }
+  ],
+  "max_level": 2
+}
