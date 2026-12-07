@@ -10,24 +10,17 @@ import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
 
-import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
 public class ArmorPartItem extends ToolPartItem {
 
-    private static final DecimalFormat DECIMAL = new DecimalFormat("#.##");
-    private static final int C_DURABILITY = 0x47CC47;
-    private static final int C_ARMOR = 0x8FB8E8;
-    private static final int C_TOUGHNESS = 0x6FD3C8;
-    private static final int C_KNOCKBACK = 0xC8A86F;
 
     private final ArmorType armorType;
 
@@ -85,22 +78,12 @@ public class ArmorPartItem extends ToolPartItem {
             }
         }
 
-        tooltip.accept(Component.empty());
-        if (!shift) {
+        if (shift) {
+            tooltip.accept(Component.empty());
+            ToolTooltipBuilder.armorPartStats(mat, armorType).forEach(tooltip);
+        } else {
+            tooltip.accept(Component.empty());
             tooltip.accept(ToolTooltipBuilder.holdShift());
-            return;
         }
-        tooltip.accept(line("durability", stats.durability(), C_DURABILITY));
-        tooltip.accept(line("armor", stats.armor(), C_ARMOR));
-        if (stats.toughness() != 0f) tooltip.accept(line("armor_toughness", stats.toughness(), C_TOUGHNESS));
-        if (stats.knockbackResistance() != 0f)
-            tooltip.accept(line("knockback_resistance", stats.knockbackResistance(), C_KNOCKBACK));
-        tooltip.accept(line("enchantability", stats.enchantability(), 0xFFFFFF));
-    }
-
-    private static Component line(String key, float value, int rgb) {
-        MutableComponent v = Component.literal(DECIMAL.format(value));
-        return Component.translatable("tool_stat.hephaestus_tools." + key).withStyle(ChatFormatting.GRAY)
-                .append(v.withStyle(s -> s.withColor(rgb)));
     }
 }

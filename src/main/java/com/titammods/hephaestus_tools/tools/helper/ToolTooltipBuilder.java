@@ -1,5 +1,8 @@
 package com.titammods.hephaestus_tools.tools.helper;
 
+import net.minecraft.world.item.equipment.ArmorType;
+import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
+import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
 import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -28,7 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class ToolTooltipBuilder {
+public class ToolTooltipBuilder {
 
     private ToolTooltipBuilder() {}
 
@@ -36,6 +39,9 @@ public final class ToolTooltipBuilder {
     private static final int C_ATTACK_DAMAGE = 0xD76464;
     private static final int C_ATTACK_SPEED  = 0x8547CC;
     private static final int C_MINING_SPEED  = 0x78A0CD;
+    private static final int C_ARMOR         = 0x8FB8E8;
+    private static final int C_TOUGHNESS     = 0x6FD3C8;
+    private static final int C_KNOCKBACK     = 0xC8A86F;
     private static final int C_DURABILITY_MAX = valueToColor(1f, 1f);
 
     private static final DecimalFormat COMMA   = new DecimalFormat("#,##0");
@@ -84,6 +90,19 @@ public final class ToolTooltipBuilder {
         boolean weapon = stack.getItem() instanceof ModifiableSwordItem;
 
         out.add(durabilityLine(stack));
+
+        if (stack.getItem() instanceof ModifiableArmorItem) {
+            out.add(statLine("armor", num(p.getStat(ToolStats.ARMOR, 0f)), C_ARMOR));
+            float toughness = p.getStat(ToolStats.ARMOR_TOUGHNESS, 0f);
+            if (toughness > 0f) out.add(statLine("armor_toughness", num(toughness), C_TOUGHNESS));
+            float knockback = p.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f);
+            if (knockback > 0f) out.add(statLine("knockback_resistance", num(knockback), C_KNOCKBACK));
+            if (detailed) {
+                out.add(statLine("enchantability",
+                        Component.literal(Integer.toString(p.getEnchantability())), 0xFFFFFF));
+            }
+            return out;
+        }
 
         out.add(statLine("attack_damage", num(1.0f + p.getAttackDamage()), C_ATTACK_DAMAGE));
         out.add(statLine("attack_speed", num(p.getAttackSpeed()), C_ATTACK_SPEED));
@@ -136,7 +155,9 @@ public final class ToolTooltipBuilder {
                     .withStyle(s -> s.withColor(color));
             out.add(name);
 
-            out.addAll(partStats(matId, part.getPartSlot()));
+            out.addAll(part instanceof ArmorPartItem armorPart
+                    ? armorPartStats(matId, armorPart.getArmorType())
+                    : partStats(matId, part.getPartSlot()));
             if (i != count - 1) out.add(Component.empty());
         }
         return out;
@@ -188,6 +209,21 @@ public final class ToolTooltipBuilder {
                 out.add(statLine("enchantability", plus(sup.enchantability()), 0xFFFFFF));
             }
         }
+        return out;
+    }
+
+    public static List<Component> armorPartStats(MaterialId matId, ArmorType type) {
+        List<Component> out = new ArrayList<>();
+        Material material = MaterialManager.getInstance().getMaterial(matId);
+        if (material == null) return out;
+        material.armorStats(type).ifPresent(st -> {
+            out.add(statLine("durability", num(st.durability()), C_DURABILITY));
+            out.add(statLine("armor", num(st.armor()), C_ARMOR));
+            if (st.toughness() > 0f) out.add(statLine("armor_toughness", num(st.toughness()), C_TOUGHNESS));
+            if (st.knockbackResistance() > 0f)
+                out.add(statLine("knockback_resistance", num(st.knockbackResistance()), C_KNOCKBACK));
+            out.add(statLine("enchantability", num(st.enchantability()), 0xFFFFFF));
+        });
         return out;
     }
 
