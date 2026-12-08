@@ -2,24 +2,20 @@ package com.titammods.hephaestus_tools.datagen;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
+import com.titammods.titamlib.datagen.DataJson;
+import com.titammods.titamlib.datagen.JsonProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
-public class PartCastingMeltingProvider implements DataProvider {
+public class PartCastingMeltingProvider extends JsonProvider {
 
     private static final String TOOLS = "hephaestus_tools";
     private static final String FORGE = "hephaestus";
-
-    private final PackOutput.PathProvider recipePath;
+    private static final String FOLDER = "recipe";
 
     public PartCastingMeltingProvider(PackOutput output) {
-        this.recipePath = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
+        super(output, TOOLS, "Hephaestus Tools - Part Casting & Melting");
     }
 
     private record Part(String name, int cost, String mod) {
@@ -195,33 +191,25 @@ public class PartCastingMeltingProvider implements DataProvider {
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cache) {
-        List<CompletableFuture<?>> futures = new ArrayList<>();
+    protected void gather() {
         for (Part part : PARTS) {
-            futures.add(DataProvider.saveStable(cache, castCreation(part),
-                    recipePath.json(id(TOOLS, "casting/casts/" + part.name() + "_cast"))));
+            data(FOLDER, "casting/casts/" + part.name() + "_cast", castCreation(part));
             for (Metal metal : METALS) {
                 String folder = metal.vanilla() ? metal.name() : "compat/" + metal.name();
-
-                futures.add(DataProvider.saveStable(cache, casting(part, metal),
-                        recipePath.json(id(TOOLS, "casting/" + folder + "/" + part.name()))));
-
-                futures.add(DataProvider.saveStable(cache, melting(part, metal),
-                        recipePath.json(id(TOOLS, "melting/" + folder + "/" + part.name()))));
+                data(FOLDER, "casting/" + folder + "/" + part.name(), casting(part, metal));
+                data(FOLDER, "melting/" + folder + "/" + part.name(), melting(part, metal));
             }
         }
-        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
     private JsonObject casting(Part part, Metal metal) {
         JsonObject json = new JsonObject();
         addConditions(json, metal.mods(), part);
         json.addProperty("type", FORGE + ":casting_table");
-
         json.addProperty("cast", TOOLS + ":" + part.name() + "_cast");
         json.addProperty("cast_consumed", false);
-        json.add("fluid", fluid(metal.fluid(), part.cost()));
-        json.add("result", item(TOOLS + ":" + part.name(), 1));
+        json.add("fluid", DataJson.fluid(metal.fluid(), part.cost()));
+        json.add("result", DataJson.item(TOOLS + ":" + part.name(), 1));
         json.addProperty("cooling_time", timeFor(part.cost()));
         return json;
     }
@@ -230,11 +218,10 @@ public class PartCastingMeltingProvider implements DataProvider {
         JsonObject json = new JsonObject();
         addConditions(json, NO_MODS, part);
         json.addProperty("type", FORGE + ":casting_table");
-
         json.addProperty("cast", TOOLS + ":" + part.name());
         json.addProperty("cast_consumed", true);
-        json.add("fluid", fluid(FORGE + ":molten_copper", 90));
-        json.add("result", item(TOOLS + ":" + part.name() + "_cast", 1));
+        json.add("fluid", DataJson.fluid(FORGE + ":molten_copper", 90));
+        json.add("result", DataJson.item(TOOLS + ":" + part.name() + "_cast", 1));
         json.addProperty("cooling_time", 100);
         return json;
     }
@@ -244,72 +231,26 @@ public class PartCastingMeltingProvider implements DataProvider {
         addConditions(json, metal.mods(), part);
         json.addProperty("type", FORGE + ":melting");
 
-        JsonObject ingredient = new JsonObject();
-        ingredient.addProperty("neoforge:ingredient_type", "neoforge:components");
         JsonObject components = new JsonObject();
         components.addProperty(TOOLS + ":part_material", TOOLS + ":" + metal.name());
-        ingredient.add("components", components);
-        ingredient.addProperty("items", TOOLS + ":" + part.name());
-        ingredient.addProperty("strict", false);
-        json.add("ingredient", ingredient);
+        json.add("ingredient", DataJson.componentsIngredient(TOOLS + ":" + part.name(), components));
 
-        json.add("result", fluid(metal.fluid(), part.cost()));
+        json.add("result", DataJson.fluid(metal.fluid(), part.cost()));
         json.add("fuel", fuelForTemp(metal.temp()));
         json.addProperty("temperature", metal.temp());
         json.addProperty("time", timeFor(part.cost()));
         return json;
     }
 
-    private static JsonObject item(String id, int count) {
-        JsonObject i = new JsonObject();
-        i.addProperty("id", id);
-        i.addProperty("count", count);
-        return i;
-    }
-
-    private static JsonObject fluid(String id, int amount) {
-        JsonObject f = new JsonObject();
-        f.addProperty("id", id);
-        f.addProperty("amount", amount);
-        return f;
-    }
-
     private static JsonObject fuelForTemp(int temp) {
-        return temp <= 1000 ? fluid("minecraft:lava", 50) : fluid(FORGE + ":molten_blaze", 50);
+        return temp <= 1000 ? DataJson.fluid("minecraft:lava", 50) : DataJson.fluid(FORGE + ":molten_blaze", 50);
     }
 
     private static void addConditions(JsonObject json, List<String> mods, Part part) {
         JsonArray conditions = new JsonArray();
-        conditions.add(modLoaded(FORGE));
-        if (!part.mod().isEmpty() && !mods.equals(List.of(part.mod()))) conditions.add(modLoaded(part.mod()));
-        if (mods.size() == 1) {
-            conditions.add(modLoaded(mods.get(0)));
-        } else if (mods.size() > 1) {
-            JsonArray or = new JsonArray();
-            for (String modid : mods) {
-                or.add(modLoaded(modid));
-            }
-            JsonObject orCond = new JsonObject();
-            orCond.addProperty("type", "neoforge:or");
-            orCond.add("values", or);
-            conditions.add(orCond);
-        }
-        json.add("neoforge:conditions", conditions);
-    }
-
-    private static JsonObject modLoaded(String modid) {
-        JsonObject c = new JsonObject();
-        c.addProperty("type", "neoforge:mod_loaded");
-        c.addProperty("modid", modid);
-        return c;
-    }
-
-    private static Identifier id(String ns, String path) {
-        return Identifier.fromNamespaceAndPath(ns, path);
-    }
-
-    @Override
-    public String getName() {
-        return "Hephaestus Tools - Part Casting & Melting";
+        conditions.add(DataJson.modLoaded(FORGE));
+        if (!part.mod().isEmpty() && !mods.equals(List.of(part.mod()))) conditions.add(DataJson.modLoaded(part.mod()));
+        if (!mods.isEmpty()) conditions.add(DataJson.anyModLoaded(mods));
+        json.add(DataJson.CONDITIONS, conditions);
     }
 }

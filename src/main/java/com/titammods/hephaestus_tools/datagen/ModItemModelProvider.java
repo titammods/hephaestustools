@@ -1,33 +1,27 @@
 package com.titammods.hephaestus_tools.datagen;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.titammods.hephaestus_tools.HephaestusTools;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
+import com.titammods.titamlib.datagen.DataJson;
+import com.titammods.titamlib.datagen.JsonProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
-public class ModItemModelProvider implements DataProvider {
+public class ModItemModelProvider extends JsonProvider {
 
     private static final String NS = HephaestusTools.MOD_ID;
-    private static final String TOOL_TINT = NS + ":tool_material";
     private static final String PART_TINT = NS + ":part_material";
     private static final String MODIFIER_RENDERER = NS + ":tool_modifiers";
-    private static final String WORKBENCH_STYLE = NS + ":workbench_style";
-
-    private final PackOutput.PathProvider modelItemPath;
-    private final PackOutput.PathProvider itemPath;
+    private static final String HANDHELD = "minecraft:item/handheld";
+    private static final String GENERATED = "minecraft:item/generated";
+    private static final String MODELS = "models/item";
+    private static final String ITEMS = "items";
 
     public ModItemModelProvider(PackOutput output) {
-        this.modelItemPath = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models/item");
-        this.itemPath = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items");
+        super(output, NS, "Hephaestus Tools - Item Models");
     }
 
     private static final Map<String, List<String>> TOOL_LAYERS = new LinkedHashMap<>();
@@ -134,64 +128,37 @@ public class ModItemModelProvider implements DataProvider {
             "helmet_plating_cast", "chestplate_plating_cast", "leggings_plating_cast", "boots_plating_cast");
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cache) {
-        List<CompletableFuture<?>> futures = new ArrayList<>();
-
+    protected void gather() {
         for (Map.Entry<String, List<String>> entry : TOOL_LAYERS.entrySet()) {
             String tool = entry.getKey();
             List<String> layers = entry.getValue();
 
-            futures.add(DataProvider.saveStable(cache, layeredToolModel(layers),
-                    modelItemPath.json(id("tool/" + tool))));
-
-            futures.add(DataProvider.saveStable(cache, overlayBaseModel(particleLayer(layers)),
-                    modelItemPath.json(id("tool/" + tool + "_overlay"))));
+            assets(MODELS, "tool/" + tool, layeredToolModel(layers));
+            assets(MODELS, "tool/" + tool + "_overlay", particleModel(HANDHELD, particleLayer(layers)));
 
             List<String> workbench = WORKBENCH_LAYERS.get(tool);
-            if (workbench != null) {
-                futures.add(DataProvider.saveStable(cache, layeredToolModel(workbench),
-                        modelItemPath.json(id("tool/workbench/" + tool))));
-                futures.add(DataProvider.saveStable(cache, toolClientItem(tool),
-                        itemPath.json(id(tool))));
-            } else {
-                futures.add(DataProvider.saveStable(cache, toolClientItem(tool),
-                        itemPath.json(id(tool))));
-            }
+            if (workbench != null) assets(MODELS, "tool/workbench/" + tool, layeredToolModel(workbench));
+            assets(ITEMS, tool, toolClientItem(tool));
         }
 
         for (String part : PARTS) {
-            futures.add(DataProvider.saveStable(cache, partClientItem(part), itemPath.json(id(part))));
+            assets(ITEMS, part, DataJson.clientModel(ref("item/" + part), List.of(DataJson.tint(PART_TINT, 0))));
         }
 
         for (String armor : ARMORS) {
-            JsonObject overlay = new JsonObject();
-            overlay.addProperty("parent", "minecraft:item/generated");
-            JsonObject textures = new JsonObject();
-            textures.addProperty("particle", NS + ":item/armor/" + armor + "_plating");
-            overlay.add("textures", textures);
-            futures.add(DataProvider.saveStable(cache, overlay, modelItemPath.json(id("tool/" + armor + "_overlay"))));
-            futures.add(DataProvider.saveStable(cache, toolClientItem(armor), itemPath.json(id(armor))));
+            assets(MODELS, "tool/" + armor + "_overlay", particleModel(GENERATED, "item/armor/" + armor + "_plating"));
+            assets(ITEMS, armor, toolClientItem(armor));
         }
 
         for (String plain : PLAIN_ITEMS) {
-            futures.add(DataProvider.saveStable(cache, plainClientItem(plain), itemPath.json(id(plain))));
+            assets(ITEMS, plain, DataJson.clientModel(ref("item/" + plain)));
         }
 
-        futures.add(DataProvider.saveStable(cache, plainClientItem("arsenal_table"),
-                itemPath.json(id("arsenal_table"))));
-
-        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        assets(ITEMS, "arsenal_table", DataJson.clientModel(ref("item/arsenal_table")));
     }
 
     private JsonObject layeredToolModel(List<String> layers) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:item/handheld");
-        JsonObject textures = new JsonObject();
-        for (int i = 0; i < layers.size(); i++) {
-            textures.addProperty("layer" + i, NS + ":" + layers.get(i));
-        }
-        j.add("textures", textures);
-        return j;
+        return DataJson.layeredModel(HANDHELD, layers.stream().map(this::ref).toList());
     }
 
     private static String particleLayer(List<String> layers) {
@@ -201,58 +168,11 @@ public class ModItemModelProvider implements DataProvider {
         return layers.get(0);
     }
 
-    private JsonObject overlayBaseModel(String particleLayer) {
-        JsonObject j = new JsonObject();
-        j.addProperty("parent", "minecraft:item/handheld");
-        JsonObject textures = new JsonObject();
-        textures.addProperty("particle", NS + ":" + particleLayer);
-        j.add("textures", textures);
-        return j;
+    private JsonObject particleModel(String parent, String texture) {
+        return DataJson.model(parent, Map.of("particle", ref(texture)));
     }
 
     private JsonObject toolClientItem(String tool) {
-        JsonObject overlays = new JsonObject();
-        overlays.addProperty("type", "minecraft:special");
-        overlays.addProperty("base", NS + ":item/tool/" + tool + "_overlay");
-        JsonObject special = new JsonObject();
-        special.addProperty("type", MODIFIER_RENDERER);
-        overlays.add("model", special);
-        JsonObject j = new JsonObject();
-        j.add("model", overlays);
-        return j;
-    }
-
-    private JsonObject partClientItem(String part) {
-        JsonObject model = new JsonObject();
-        model.addProperty("type", "minecraft:model");
-        model.addProperty("model", NS + ":item/" + part);
-        JsonArray tints = new JsonArray();
-        JsonObject tint = new JsonObject();
-        tint.addProperty("type", PART_TINT);
-        tint.addProperty("index", 0);
-        tints.add(tint);
-        model.add("tints", tints);
-
-        JsonObject j = new JsonObject();
-        j.add("model", model);
-        return j;
-    }
-
-    private JsonObject plainClientItem(String name) {
-        JsonObject model = new JsonObject();
-        model.addProperty("type", "minecraft:model");
-        model.addProperty("model", NS + ":item/" + name);
-        JsonObject j = new JsonObject();
-        j.add("model", model);
-        return j;
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(NS, path);
-    }
-
-    @Override
-    public String getName() {
-        return "Hephaestus Tools - Item Models";
+        return DataJson.clientSpecial(ref("item/tool/" + tool + "_overlay"), MODIFIER_RENDERER);
     }
 }

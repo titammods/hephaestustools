@@ -15,6 +15,7 @@ import com.titammods.hephaestus_tools.tools.aoe.PlayerBlockBreaks;
 import com.titammods.hephaestus_tools.tools.helper.ToolDurability;
 import com.titammods.hephaestus_tools.tools.helper.ToolEnchantments;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
+import com.titammods.titamlib.tooltip.KeyedTooltip;
 import com.titammods.hephaestus_tools.tools.nbt.ToolConstructionData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
@@ -62,9 +63,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -352,20 +351,10 @@ public abstract class ModifiableItem extends Item {
         }
 
         Map<Identifier, Integer> bonus = ToolEnchantments.bonusLevels(stack, context.registries());
-        List<Component> lines = new ArrayList<>();
-        if (flag.hasShiftDown()) {
-            lines.addAll(ToolTooltipBuilder.stats(stack, true, bonus));
-            List<Component> mods = ToolTooltipBuilder.modifiers(stack, true, bonus);
-            if (!mods.isEmpty()) {
-                lines.add(Component.empty());
-                lines.addAll(mods);
-            }
-        } else if (flag.hasControlDown()) {
-            lines.addAll(ToolTooltipBuilder.components(stack, this));
-        } else {
-            lines.addAll(ToolTooltipBuilder.defaultInfo(stack, bonus));
-        }
-        lines.forEach(tooltip);
+        KeyedTooltip.select(flag,
+                () -> KeyedTooltip.join(ToolTooltipBuilder.stats(stack, true, bonus), ToolTooltipBuilder.modifiers(stack, true, bonus)),
+                () -> ToolTooltipBuilder.components(stack, this),
+                () -> ToolTooltipBuilder.defaultInfo(stack, bonus)).forEach(tooltip);
     }
 
     @Override

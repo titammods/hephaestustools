@@ -6,6 +6,7 @@ import com.titammods.hephaestus_tools.effect.ActiveEffect;
 import com.titammods.hephaestus_tools.table.ToolXp;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
+import com.titammods.titamlib.tooltip.KeyedTooltip;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -16,8 +17,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,19 +103,9 @@ public class ModifiableArmorItem extends Item {
                     .withStyle(ChatFormatting.DARK_AQUA));
         }
 
-        List<Component> lines = new ArrayList<>();
-        if (flag.hasShiftDown()) {
-            lines.addAll(ToolTooltipBuilder.stats(stack, true));
-            List<Component> mods = ToolTooltipBuilder.modifiers(stack, true);
-            if (!mods.isEmpty()) {
-                lines.add(Component.empty());
-                lines.addAll(mods);
-            }
-        } else if (flag.hasControlDown()) {
-            lines.addAll(ToolTooltipBuilder.components(stack, this));
-        } else {
-            lines.addAll(ToolTooltipBuilder.defaultInfo(stack));
-        }
-        lines.forEach(tooltip);
+        KeyedTooltip.select(flag,
+                () -> KeyedTooltip.join(ToolTooltipBuilder.stats(stack, true), ToolTooltipBuilder.modifiers(stack, true)),
+                () -> ToolTooltipBuilder.components(stack, this),
+                () -> ToolTooltipBuilder.defaultInfo(stack)).forEach(tooltip);
     }
 }

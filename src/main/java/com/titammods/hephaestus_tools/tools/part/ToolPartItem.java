@@ -7,6 +7,8 @@ import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits;
 import com.titammods.hephaestus_tools.materials.trait.ToolTraits.TraitInstance;
 import com.titammods.hephaestus_tools.tools.helper.ToolTooltipBuilder;
+import com.titammods.titamlib.tooltip.TooltipFormat;
+import com.titammods.titamlib.tooltip.TooltipKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -57,14 +59,12 @@ public class ToolPartItem extends Item {
                                 .withStyle(s -> s.withColor(color)))
                 .withStyle(ChatFormatting.GRAY));
 
-        boolean shift = flag.hasShiftDown();
+        boolean shift = TooltipKey.SHIFT.isDown(flag);
         for (TraitInstance trait : ToolTraits.ofPart(mat, partSlot)) {
             tooltip.accept(ToolTooltipBuilder.traitName(trait)
                     .withStyle(ChatFormatting.DARK_AQUA));
             if (shift) {
-                tooltip.accept(Component.literal("  ")
-                        .append(Component.translatable(ToolTraits.descriptionKey(trait.id()))
-                                .withStyle(ChatFormatting.DARK_GRAY)));
+                tooltip.accept(TooltipFormat.description(Component.translatable(ToolTraits.descriptionKey(trait.id()))));
             }
         }
 

@@ -24,8 +24,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.titammods.titamlib.tooltip.KeyedTooltip;
+import com.titammods.titamlib.tooltip.TooltipFormat;
+import com.titammods.titamlib.tooltip.TooltipKey;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,17 +44,9 @@ public class ToolTooltipBuilder {
     private static final int C_ARMOR         = 0x8FB8E8;
     private static final int C_TOUGHNESS     = 0x6FD3C8;
     private static final int C_KNOCKBACK     = 0xC8A86F;
-    private static final int C_DURABILITY_MAX = valueToColor(1f, 1f);
 
-    private static final DecimalFormat COMMA   = new DecimalFormat("#,##0");
-    private static final DecimalFormat DECIMAL = new DecimalFormat("#,##0.##");
-
-    private static final Component HOLD_SHIFT = Component.translatable(
-            "tooltip.hephaestus_tools.hold_shift",
-            Component.translatable("key.hephaestus_tools.shift").withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC));
-    private static final Component HOLD_CTRL = Component.translatable(
-            "tooltip.hephaestus_tools.hold_ctrl",
-            Component.translatable("key.hephaestus_tools.ctrl").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+    private static final Component HOLD_SHIFT = TooltipKey.SHIFT.hint("tooltip.hephaestus_tools.hold_shift");
+    private static final Component HOLD_CTRL = TooltipKey.CTRL.hint("tooltip.hephaestus_tools.hold_ctrl");
 
     public static List<Component> defaultInfo(ItemStack stack) {
         return defaultInfo(stack, Map.of());
@@ -71,10 +65,7 @@ public class ToolTooltipBuilder {
         }
 
         out.addAll(modifiers(stack, false, bonus));
-
-        out.add(Component.empty());
-        out.add(HOLD_SHIFT);
-        out.add(HOLD_CTRL);
+        out.addAll(KeyedTooltip.hints(HOLD_SHIFT, HOLD_CTRL));
         return out;
     }
 
@@ -170,8 +161,7 @@ public class ToolTooltipBuilder {
     public static MutableComponent traitName(TraitInstance trait) {
         MutableComponent name = Component.translatable(ToolTraits.nameKey(trait.id()));
         if (trait.level() > 1) {
-            name.append(CommonComponents.SPACE).append(Component.translatableWithFallback(
-                    "enchantment.level." + trait.level(), roman(trait.level()).getString()));
+            name.append(CommonComponents.SPACE).append(TooltipFormat.level(trait.level()));
         }
         return name;
     }
@@ -249,13 +239,12 @@ public class ToolTooltipBuilder {
 
         MutableComponent line = Component.translatable(base).withStyle(ChatFormatting.GRAY);
         if (level > 1) {
-            line.append(Component.literal(" ")).append(roman(level));
+            line.append(Component.literal(" ")).append(TooltipFormat.roman(level));
         }
         out.add(line);
 
         if (detailed) {
-            out.add(Component.literal("  ")
-                    .append(Component.translatable(base + ".desc").withStyle(ChatFormatting.DARK_GRAY)));
+            out.add(TooltipFormat.description(Component.translatable(base + ".desc")));
         }
     }
 
@@ -264,60 +253,33 @@ public class ToolTooltipBuilder {
     }
 
     private static Component statLine(String statKey, MutableComponent value, int rgb) {
-        return prefix(statKey).withStyle(ChatFormatting.GRAY)
-                .append(value.withStyle(s -> s.withColor(rgb)));
+        return TooltipFormat.labeled(prefix(statKey), value, rgb);
     }
 
     private static Component prefixLine(String statKey, Component value) {
-        return prefix(statKey).withStyle(ChatFormatting.GRAY).append(value);
+        return TooltipFormat.labeled(prefix(statKey), value);
     }
 
     private static Component durabilityLine(ItemStack stack) {
         ToolPropertiesData p = ToolStack.getProperties(stack);
         int max = p.getDurability();
         int cur = Math.max(0, max - ToolStack.getCurrentDamage(stack));
-        return prefix("durability").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(COMMA.format(cur)).withStyle(s -> s.withColor(valueToColor(cur, max))))
-                .append(Component.literal(" / ").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal(COMMA.format(max)).withStyle(s -> s.withColor(C_DURABILITY_MAX)));
+        return TooltipFormat.fraction(prefix("durability"), cur, max);
     }
 
     private static MutableComponent num(float f) {
-        return Component.literal(DECIMAL.format(f));
+        return TooltipFormat.number(f);
     }
 
     private static MutableComponent plus(float value) {
-        return Component.literal((value >= 0f ? "+" : "") + DECIMAL.format(value));
+        return TooltipFormat.signed(value);
     }
 
     private static MutableComponent pct(float mult) {
-        int v = Math.round(mult * 100f);
-        return Component.literal((v >= 0 ? "+" : "") + v + "%");
+        return TooltipFormat.percent(mult);
     }
 
     private static Component tierName(HarvestTier tier) {
         return Component.translatable(tier.nameKey()).withStyle(ChatFormatting.WHITE);
-    }
-
-    private static int valueToColor(float value, float max) {
-        float ratio = max <= 0 ? 0f : value / max;
-        float hue = Math.max(0.01f, Math.min(0.5f, ratio / 3f));
-        return java.awt.Color.HSBtoRGB(hue, 0.65f, 0.8f) & 0xFFFFFF;
-    }
-
-    private static final int[] ROMAN_VALUES = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
-    private static final String[] ROMAN_SYMBOLS = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
-
-    private static Component roman(int n) {
-        if (n <= 0 || n >= 4000) return Component.literal(Integer.toString(n));
-        StringBuilder numeral = new StringBuilder();
-        int rest = n;
-        for (int i = 0; i < ROMAN_VALUES.length; i++) {
-            while (rest >= ROMAN_VALUES[i]) {
-                numeral.append(ROMAN_SYMBOLS[i]);
-                rest -= ROMAN_VALUES[i];
-            }
-        }
-        return Component.literal(numeral.toString());
     }
 }
