@@ -11,9 +11,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import com.titammods.titamlib.mixin.RequiresMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+@RequiresMod(HephaestusTools.FORGE_MOD_ID)
 @Mixin(value = TableBlockEntity.class, remap = false)
 public class TableBlockEntityMixin {
 

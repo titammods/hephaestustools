@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.compat.jei;
 
+import com.titammods.titamlib.client.ClientRecipes;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.compat.jei.TitamModsJEIPlugin;
 import com.titammods.hephaestus_tools.HephaestusTools;
@@ -77,7 +78,7 @@ public class HephaestusToolsJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(IJeiRuntime jei) {
         if (!ModList.get().isLoaded(HephaestusTools.FORGE_MOD_ID)) return;
         MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-        RecipeMap rm = server != null ? server.getRecipeManager().recipeMap() : SyncedCastingRecipes.get();
+        RecipeMap rm = server != null ? server.getRecipeManager().recipeMap() : ClientRecipes.get();
         if (rm == null) {
             LOGGER.warn("[HephaestusTools/JEI] Receitas de fundicao nao recebidas do servidor, variantes de peca nao registradas");
             return;

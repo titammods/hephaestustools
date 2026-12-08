@@ -1,10 +1,13 @@
 package com.titammods.hephaestus_tools;
 
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
-import com.titammods.hephaestus_tools.compat.jei.CastingRecipeSync;
 import com.titammods.hephaestus_tools.config.HephaestusConfig;
 import com.titammods.hephaestus_tools.datagen.ModDataGenerators;
 import com.titammods.hephaestus_tools.effect.EffectRegistries;
+import com.titammods.hephaestus_tools.materials.MaterialManager;
+import com.titammods.hephaestus_tools.materials.tier.TierManager;
+import com.titammods.hephaestus_tools.materials.trait.ToolTraitManager;
+import com.titammods.hephaestus_tools.materials.trait.TraitManager;
 import com.titammods.hephaestus_tools.registry.ModBlocks;
 import com.titammods.hephaestus_tools.registry.ModComponents;
 import com.titammods.hephaestus_tools.registry.ModCreativeTabs;
@@ -12,12 +15,13 @@ import com.titammods.hephaestus_tools.registry.ModDataMaps;
 import com.titammods.hephaestus_tools.registry.ModItems;
 import com.titammods.hephaestus_tools.registry.ModMenus;
 import com.titammods.hephaestus_tools.registry.ModSounds;
+import com.titammods.setup.ModRecipes;
+import com.titammods.titamlib.recipe.RecipeSync;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(HephaestusTools.MOD_ID)
 public class HephaestusTools {
@@ -38,10 +42,15 @@ public class HephaestusTools {
         EffectRegistries.register(modBus);
         modBus.addListener(ModDataMaps::register);
 
+        MaterialManager.register(modBus);
+        TierManager.register(modBus);
+        TraitManager.register(modBus);
+        ToolTraitManager.register(modBus);
+
         ModDataGenerators.register(modBus);
 
         if (ModList.get().isLoaded(FORGE_MOD_ID)) {
-            NeoForge.EVENT_BUS.addListener(CastingRecipeSync::onDatapackSync);
+            RecipeSync.register(() -> ModRecipes.CASTING_TABLE_TYPE.get());
         }
     }
 }

@@ -7,10 +7,12 @@ import com.titammods.hephaestus_tools.registry.ModComponents;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import com.titammods.titamlib.mixin.RequiresMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
+@RequiresMod(HephaestusTools.FORGE_MOD_ID)
 @Mixin(targets = "com.titammods.setup.ModRecipes$CastingTableRecipe", remap = false)
 public abstract class CastingTableRecipeMixin {
 
