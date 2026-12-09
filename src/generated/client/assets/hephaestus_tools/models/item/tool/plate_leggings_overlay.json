@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "particle": "hephaestus_tools:item/armor/plate_leggings_plating"
-  }
-}
