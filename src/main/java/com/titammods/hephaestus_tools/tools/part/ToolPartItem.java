@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class ToolPartItem extends Item {
@@ -34,6 +35,14 @@ public class ToolPartItem extends Item {
     public MaterialId getMaterial(ItemStack stack) {
         MaterialId mat = stack.get(ModComponents.PART_MATERIAL.get());
         return mat == null ? MaterialId.EMPTY : mat;
+    }
+
+    public boolean accepts(MaterialId material) {
+        return true;
+    }
+
+    public List<Component> materialStats(MaterialId material) {
+        return ToolTooltipBuilder.partStats(material, partSlot);
     }
 
     public ItemStack withMaterial(MaterialId material) {
@@ -70,10 +79,10 @@ public class ToolPartItem extends Item {
 
         if (shift) {
             tooltip.accept(Component.empty());
-            ToolTooltipBuilder.partStats(mat, partSlot).forEach(tooltip);
+            materialStats(mat).forEach(tooltip);
         } else {
             tooltip.accept(Component.empty());
             tooltip.accept(ToolTooltipBuilder.holdShift());
         }
     }
-}
+}

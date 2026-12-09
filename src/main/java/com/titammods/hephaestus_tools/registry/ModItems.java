@@ -1,17 +1,13 @@
 package com.titammods.hephaestus_tools.registry;
 
 import com.titammods.hephaestus_tools.HephaestusTools;
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
-import com.titammods.hephaestus_tools.armor.PlateArmor;
 import com.titammods.hephaestus_tools.tools.item.ToolItems;
-import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -42,17 +38,11 @@ public class ModItems {
         return ITEMS.register(name, k -> new ToolPartItem(plainProps(k), slot));
     }
 
-    private static DeferredItem<ArmorPartItem> armorPart(String name, ArmorType type) {
-        return ITEMS.register(name, k -> new ArmorPartItem(plainProps(k), type));
-    }
 
     private static DeferredItem<Item> simple(String name) {
         return ITEMS.register(name, k -> new Item(plainProps(k)));
     }
 
-    private static DeferredItem<ModifiableArmorItem> armor(String name, ArmorType type) {
-        return ITEMS.register(name, k -> new ModifiableArmorItem(plainProps(k).humanoidArmor(PlateArmor.MATERIAL, type), type));
-    }
 
     private static DeferredItem<Item> stackable(String name, int max) {
         return ITEMS.register(name, k -> new Item(plainProps(k).stacksTo(max)));
@@ -123,16 +113,7 @@ public class ModItems {
     public static final DeferredItem<ToolPartItem> BOW_LIMB        = part("bow_limb", 0);
     public static final DeferredItem<ToolPartItem> BOWSTRING       = part("bowstring", 2);
 
-    public static final DeferredItem<ArmorPartItem> HELMET_PLATING     = armorPart("helmet_plating", ArmorType.HELMET);
-    public static final DeferredItem<ArmorPartItem> CHESTPLATE_PLATING = armorPart("chestplate_plating", ArmorType.CHESTPLATE);
-    public static final DeferredItem<ArmorPartItem> LEGGINGS_PLATING   = armorPart("leggings_plating", ArmorType.LEGGINGS);
-    public static final DeferredItem<ArmorPartItem> BOOTS_PLATING      = armorPart("boots_plating", ArmorType.BOOTS);
-
     public static final DeferredItem<Item> PATTERN = stackable("pattern", 64);
-    public static final DeferredItem<ModifiableArmorItem> PLATE_HELMET     = armor("plate_helmet", ArmorType.HELMET);
-    public static final DeferredItem<ModifiableArmorItem> PLATE_CHESTPLATE = armor("plate_chestplate", ArmorType.CHESTPLATE);
-    public static final DeferredItem<ModifiableArmorItem> PLATE_LEGGINGS   = armor("plate_leggings", ArmorType.LEGGINGS);
-    public static final DeferredItem<ModifiableArmorItem> PLATE_BOOTS      = armor("plate_boots", ArmorType.BOOTS);
 
     public static final DeferredItem<Item> FORGE_KEY = ITEMS.register("forge_key", k -> new Item(plainProps(k).stacksTo(1).rarity(Rarity.UNCOMMON)));
 
@@ -152,16 +133,11 @@ public class ModItems {
     public static final DeferredItem<Item> SPEAR_HEAD_CAST     = simple("spear_head_cast");
     public static final DeferredItem<Item> BOW_LIMB_CAST       = simple("bow_limb_cast");
     public static final DeferredItem<Item> BOWSTRING_CAST      = simple("bowstring_cast");
-    public static final DeferredItem<Item> HELMET_PLATING_CAST     = simple("helmet_plating_cast");
-    public static final DeferredItem<Item> CHESTPLATE_PLATING_CAST = simple("chestplate_plating_cast");
-    public static final DeferredItem<Item> LEGGINGS_PLATING_CAST   = simple("leggings_plating_cast");
-    public static final DeferredItem<Item> BOOTS_PLATING_CAST      = simple("boots_plating_cast");
 
     public static final List<DeferredItem<Item>> CASTS = List.of(
             PICK_HEAD_CAST, HAMMER_HEAD_CAST, SMALL_AXE_HEAD_CAST, BROAD_AXE_HEAD_CAST,
             ADZE_HEAD_CAST, LARGE_PLATE_CAST, SMALL_BLADE_CAST, LARGE_BLADE_CAST,
-            TOOL_HANDLE_CAST, TOUGH_HANDLE_CAST, TOOL_BINDING_CAST, TOUGH_BINDING_CAST, MACE_HEAD_CAST, SPEAR_HEAD_CAST, BOW_LIMB_CAST, BOWSTRING_CAST,
-            HELMET_PLATING_CAST, CHESTPLATE_PLATING_CAST, LEGGINGS_PLATING_CAST, BOOTS_PLATING_CAST);
+            TOOL_HANDLE_CAST, TOUGH_HANDLE_CAST, TOOL_BINDING_CAST, TOUGH_BINDING_CAST, MACE_HEAD_CAST, SPEAR_HEAD_CAST, BOW_LIMB_CAST, BOWSTRING_CAST);
 
     public static final List<DeferredItem<? extends Item>> TOOLS = List.of(
             PICKAXE, SLEDGE_HAMMER, VEIN_HAMMER, MATTOCK, PAXEL, EXCAVATOR, HAND_AXE,
@@ -170,7 +146,4 @@ public class ModItems {
     public static final List<DeferredItem<ToolPartItem>> PARTS = List.of(
             PICK_HEAD, HAMMER_HEAD, SMALL_AXE_HEAD, BROAD_AXE_HEAD, ADZE_HEAD, LARGE_PLATE,
             SMALL_BLADE, LARGE_BLADE, TOOL_HANDLE, TOUGH_HANDLE, TOOL_BINDING, TOUGH_BINDING, MACE_HEAD, SPEAR_HEAD, BOW_LIMB, BOWSTRING);
-
-    public static final List<DeferredItem<ArmorPartItem>> ARMOR_PARTS = List.of(
-            HELMET_PLATING, CHESTPLATE_PLATING, LEGGINGS_PLATING, BOOTS_PLATING);
 }

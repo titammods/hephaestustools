@@ -47,7 +47,7 @@ public final class ModifierModelRegistry {
         String modifierSuffix = modifierId.getNamespace() + "_" + modifierId.getPath();
 
         return Identifier.fromNamespaceAndPath(
-                "hephaestus_tools",
+                toolId.getNamespace(),
                 "item/tool/" + toolPath + "/modifiers/" + modifierSuffix
         );
     }
@@ -55,4 +55,4 @@ public final class ModifierModelRegistry {
     public static void registerOverride(Identifier modifierId, Identifier texture) {
         TEXTURE_OVERRIDES.put(modifierId, texture);
     }
-}
+}

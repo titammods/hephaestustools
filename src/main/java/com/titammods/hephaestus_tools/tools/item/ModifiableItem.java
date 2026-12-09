@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.tools.item;
 
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.api.event.ToolTraitTooltipEvent;
 import com.titammods.hephaestus_tools.effect.ItemUse;
 import com.titammods.hephaestus_tools.effect.ToolEffects;
@@ -69,7 +70,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-public abstract class ModifiableItem extends Item {
+public abstract class ModifiableItem extends Item implements IModifiable {
 
     private static final Identifier ATTACK_DAMAGE_ID = Item.BASE_ATTACK_DAMAGE_ID;
     private static final Identifier ATTACK_SPEED_ID = Item.BASE_ATTACK_SPEED_ID;
@@ -386,4 +387,4 @@ public abstract class ModifiableItem extends Item {
             ToolStack.recalculate(stack);
         }
     }
-}
+}

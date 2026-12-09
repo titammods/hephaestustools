@@ -41,11 +41,7 @@ public class ModRecipeProvider extends JsonProvider {
             new Part("spear_head"),
             new Part("bow_limb"),
             new Part("bowstring"),
-            new Part("staff_focus", "neovitae"),
-            new Part("helmet_plating"),
-            new Part("chestplate_plating"),
-            new Part("leggings_plating"),
-            new Part("boots_plating")
+            new Part("staff_focus", "neovitae")
     );
 
     @Override

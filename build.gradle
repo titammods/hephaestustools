@@ -168,3 +168,15 @@ tasks.withType(ProcessResources).configureEach {
         expand replaceProperties + [project: project]
     }
 }
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = mod_id
+            artifact tasks.named('jar')
+        }
+    }
+    repositories {
+        mavenLocal()
+    }
+}

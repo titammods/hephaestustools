@@ -1,6 +1,6 @@
 package com.titammods.hephaestus_tools.tables.menu;
 
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.effect.ToolEffects;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -11,7 +11,6 @@ import com.titammods.hephaestus_tools.table.ToolMastery;
 import com.titammods.hephaestus_tools.table.ToolUpgrades;
 import com.titammods.hephaestus_tools.tables.blockentity.ArsenalTableBlockEntity;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.world.entity.LivingEntity;
@@ -144,12 +143,11 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
     public ItemStack output() { return slots.get(5).getItem(); }
 
     public static boolean isBuilt(ItemStack stack) {
-        return (stack.getItem() instanceof ModifiableItem || stack.getItem() instanceof ModifiableArmorItem)
-                && ToolStack.isInitialized(stack);
+        return stack.getItem() instanceof IModifiable && ToolStack.isInitialized(stack);
     }
 
     public static int repairPerMaterial(ItemStack tool, LivingEntity repairer) {
-        if (tool.getItem() instanceof ModifiableArmorItem) return baseRepairPerMaterial(tool);
+        if (tool.getItem() instanceof IModifiable modifiable) return modifiable.repairPerMaterial(tool, repairer, baseRepairPerMaterial(tool));
         return Math.max(1, ToolEffects.modifyRepair(repairer, tool, baseRepairPerMaterial(tool)));
     }
 
@@ -165,13 +163,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     public boolean isRepairMaterial(ItemStack stack) {
         if (stack.isEmpty() || !ToolStack.isInitialized(tool())) return false;
-        if (tool().getItem() instanceof ModifiableArmorItem) {
-            for (MaterialId id : ToolStack.getMaterials(tool())) {
-                var material = MaterialManager.getInstance().getMaterial(id);
-                if (material != null && material.ingredient().test(stack)) return true;
-            }
-            return false;
-        }
+        if (tool().getItem() instanceof IModifiable modifiable) return modifiable.isRepairMaterial(tool(), stack);
         var material = MaterialManager.getInstance().getMaterial(ToolStack.getMaterial(tool(), 0));
         return material != null && material.ingredient().test(stack);
     }
@@ -423,4 +415,4 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         slot.onTake(player, stack);
         return original;
     }
-}
+}

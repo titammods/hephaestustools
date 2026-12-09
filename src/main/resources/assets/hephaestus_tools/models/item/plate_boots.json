@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "hephaestus_tools:item/armor/plate_boots_plating",
-    "layer1": "hephaestus_tools:item/armor/plate_boots_malha"
-  }
-}

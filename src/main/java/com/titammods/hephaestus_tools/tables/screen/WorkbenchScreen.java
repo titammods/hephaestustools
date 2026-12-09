@@ -2,8 +2,7 @@ package com.titammods.hephaestus_tools.tables.screen;
 
 import com.titammods.hephaestus_tools.tools.stat.ToolStats;
 import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
-import com.titammods.hephaestus_tools.armor.ArmorBuildHandler;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.client.renderer.ToolItemRenderer;
@@ -856,8 +855,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             wrapped(g, tr("preview_hint"), x, y, w, .6f, INK2, 4);
         } else {
             collectTraits();
-            if (details.getItem() instanceof ModifiableArmorItem armor) {
-                y = drawArmorStatus(g, x, y, w, armor);
+            if (details.getItem() instanceof IModifiable armor && armor.statProfile() == IModifiable.StatProfile.ARMOR) {
+                y = drawArmorStatus(g, x, y, w);
                 drawPartsBlock(g, x, y, w);
                 return;
             }
@@ -1911,14 +1910,14 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
     private static String fmt1(float f) { return String.format(Locale.ROOT, "%.1f", f); }
 
     private List<ToolTraits.TraitInstance> partTraits(MaterialId mat, List<Item> parts, int index) {
-        if (details.getItem() instanceof ModifiableArmorItem armor)
-            return ArmorBuildHandler.traits(ArmorBuildHandler.partStats(List.of(mat), armor.getArmorType()));
+        if (details.getItem() instanceof IModifiable modifiable) return modifiable.partTraits(mat, index);
         return ToolTraits.ofPart(mat, ToolBuildHandler.partRole(parts, index));
     }
 
-    private int drawArmorStatus(GuiGraphicsExtractor g, int x, int y, int w, ModifiableArmorItem armor) {
+    private int drawArmorStatus(GuiGraphicsExtractor g, int x, int y, int w) {
         ToolPropertiesData now = ToolStack.getProperties(details);
-        ToolPropertiesData then = compare.isEmpty() || !(compare.getItem() instanceof ModifiableArmorItem) ? null : ToolStack.getProperties(compare);
+        ToolPropertiesData then = compare.isEmpty() || !(compare.getItem() instanceof IModifiable other
+                && other.statProfile() == IModifiable.StatProfile.ARMOR) ? null : ToolStack.getProperties(compare);
         boolean broken = ToolStack.isBroken(details);
         String[] keys = {"stat_durability", "stat_armor", "stat_toughness", "stat_knockback", "stat_enchantability"};
         String[] help = {"help_durability", "help_armor", "help_toughness", "help_knockback", "help_enchantability"};
@@ -2591,4 +2590,4 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         if (hoveredSlot == null && freeSpace(mx, my)) { WorkbenchSession.zoomBy(vertical); return true; }
         return super.mouseScrolled(mx, my, horizontal, vertical);
     }
-}
+}

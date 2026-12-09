@@ -1,8 +1,7 @@
 package com.titammods.hephaestus_tools.table;
 
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.api.event.ToolXpEvent;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -51,7 +50,7 @@ public class ToolXp {
     }
 
     public static void addXp(ItemStack tool, ServerPlayer player, int amount) {
-        if (amount <= 0 || !(tool.getItem() instanceof ModifiableItem || tool.getItem() instanceof ModifiableArmorItem)
+        if (amount <= 0 || !(tool.getItem() instanceof IModifiable)
                 || !ToolStack.isInitialized(tool)) return;
         int oldLvl = getLevel(tool);
         if (oldLvl >= MAX_LEVEL) return;
@@ -77,4 +76,4 @@ public class ToolXp {
                 : level >= 15 ? "skilled" : level >= 10 ? "adept" : level >= 5 ? "apprentice" : "novice";
         return "rank.hephaestus_tools." + r;
     }
-}
+}

@@ -16,7 +16,6 @@ public class ModItemModelProvider extends JsonProvider {
     private static final String PART_TINT = NS + ":part_material";
     private static final String MODIFIER_RENDERER = NS + ":tool_modifiers";
     private static final String HANDHELD = "minecraft:item/handheld";
-    private static final String GENERATED = "minecraft:item/generated";
     private static final String MODELS = "models/item";
     private static final String ITEMS = "items";
 
@@ -114,18 +113,13 @@ public class ModItemModelProvider extends JsonProvider {
 
     private static final List<String> PARTS = List.of(
             "pick_head", "hammer_head", "small_axe_head", "broad_axe_head", "adze_head", "large_plate",
-            "small_blade", "large_blade", "tool_handle", "tough_handle", "tool_binding", "tough_binding", "mace_head", "spear_head", "bow_limb", "bowstring", "staff_focus",
-            "helmet_plating", "chestplate_plating", "leggings_plating", "boots_plating");
-
-    private static final List<String> ARMORS = List.of(
-            "plate_helmet", "plate_chestplate", "plate_leggings", "plate_boots");
+            "small_blade", "large_blade", "tool_handle", "tough_handle", "tool_binding", "tough_binding", "mace_head", "spear_head", "bow_limb", "bowstring", "staff_focus");
 
     private static final List<String> PLAIN_ITEMS = List.of(
             "pattern", "forge_key",
             "pick_head_cast", "hammer_head_cast", "small_axe_head_cast", "broad_axe_head_cast",
             "adze_head_cast", "large_plate_cast", "small_blade_cast", "large_blade_cast",
-            "tool_handle_cast", "tough_handle_cast", "tool_binding_cast", "tough_binding_cast", "mace_head_cast", "spear_head_cast", "bow_limb_cast", "bowstring_cast", "staff_focus_cast",
-            "helmet_plating_cast", "chestplate_plating_cast", "leggings_plating_cast", "boots_plating_cast");
+            "tool_handle_cast", "tough_handle_cast", "tool_binding_cast", "tough_binding_cast", "mace_head_cast", "spear_head_cast", "bow_limb_cast", "bowstring_cast", "staff_focus_cast");
 
     @Override
     protected void gather() {
@@ -143,11 +137,6 @@ public class ModItemModelProvider extends JsonProvider {
 
         for (String part : PARTS) {
             assets(ITEMS, part, DataJson.clientModel(ref("item/" + part), List.of(DataJson.tint(PART_TINT, 0))));
-        }
-
-        for (String armor : ARMORS) {
-            assets(MODELS, "tool/" + armor + "_overlay", particleModel(GENERATED, "item/armor/" + armor + "_plating"));
-            assets(ITEMS, armor, toolClientItem(armor));
         }
 
         for (String plain : PLAIN_ITEMS) {

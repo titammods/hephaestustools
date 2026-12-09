@@ -14,12 +14,19 @@ public class PartCastingMeltingProvider extends JsonProvider {
     private static final String FORGE = "hephaestus";
     private static final String FOLDER = "recipe";
 
+    private final List<Part> parts;
+
     public PartCastingMeltingProvider(PackOutput output) {
-        super(output, TOOLS, "Hephaestus Tools - Part Casting & Melting");
+        this(output, TOOLS, "Hephaestus Tools - Part Casting & Melting", PARTS);
     }
 
-    private record Part(String name, int cost, String mod) {
-        Part(String name, int cost) {
+    public PartCastingMeltingProvider(PackOutput output, String modId, String name, List<Part> parts) {
+        super(output, modId, name);
+        this.parts = parts;
+    }
+
+    public record Part(String name, int cost, String mod) {
+        public Part(String name, int cost) {
             this(name, cost, "");
         }
     }
@@ -86,11 +93,7 @@ public class PartCastingMeltingProvider extends JsonProvider {
             new Part("spear_head", 180),
             new Part("bow_limb", 270),
             new Part("bowstring", 90),
-            new Part("staff_focus", 270, "neovitae"),
-            new Part("helmet_plating", 225),
-            new Part("chestplate_plating", 360),
-            new Part("leggings_plating", 315),
-            new Part("boots_plating", 180)
+            new Part("staff_focus", 270, "neovitae")
     );
 
     private static final List<Metal> METALS = List.of(
@@ -192,7 +195,7 @@ public class PartCastingMeltingProvider extends JsonProvider {
 
     @Override
     protected void gather() {
-        for (Part part : PARTS) {
+        for (Part part : parts) {
             data(FOLDER, "casting/casts/" + part.name() + "_cast", castCreation(part));
             for (Metal metal : METALS) {
                 String folder = metal.vanilla() ? metal.name() : "compat/" + metal.name();
@@ -206,10 +209,10 @@ public class PartCastingMeltingProvider extends JsonProvider {
         JsonObject json = new JsonObject();
         addConditions(json, metal.mods(), part);
         json.addProperty("type", FORGE + ":casting_table");
-        json.addProperty("cast", TOOLS + ":" + part.name() + "_cast");
+        json.addProperty("cast", modId + ":" + part.name() + "_cast");
         json.addProperty("cast_consumed", false);
         json.add("fluid", DataJson.fluid(metal.fluid(), part.cost()));
-        json.add("result", DataJson.item(TOOLS + ":" + part.name(), 1));
+        json.add("result", DataJson.item(modId + ":" + part.name(), 1));
         json.addProperty("cooling_time", timeFor(part.cost()));
         return json;
     }
@@ -218,10 +221,10 @@ public class PartCastingMeltingProvider extends JsonProvider {
         JsonObject json = new JsonObject();
         addConditions(json, NO_MODS, part);
         json.addProperty("type", FORGE + ":casting_table");
-        json.addProperty("cast", TOOLS + ":" + part.name());
+        json.addProperty("cast", modId + ":" + part.name());
         json.addProperty("cast_consumed", true);
         json.add("fluid", DataJson.fluid(FORGE + ":molten_copper", 90));
-        json.add("result", DataJson.item(TOOLS + ":" + part.name() + "_cast", 1));
+        json.add("result", DataJson.item(modId + ":" + part.name() + "_cast", 1));
         json.addProperty("cooling_time", 100);
         return json;
     }
@@ -233,7 +236,7 @@ public class PartCastingMeltingProvider extends JsonProvider {
 
         JsonObject components = new JsonObject();
         components.addProperty(TOOLS + ":part_material", TOOLS + ":" + metal.name());
-        json.add("ingredient", DataJson.componentsIngredient(TOOLS + ":" + part.name(), components));
+        json.add("ingredient", DataJson.componentsIngredient(modId + ":" + part.name(), components));
 
         json.add("result", DataJson.fluid(metal.fluid(), part.cost()));
         json.add("fuel", fuelForTemp(metal.temp()));

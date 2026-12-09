@@ -1,11 +1,14 @@
 package com.titammods.hephaestus_tools.tables.layout;
 
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.registry.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -17,16 +20,22 @@ public class ToolLayouts {
     private static final String NS = "hephaestus_tools";
 
 
-    private static ToolLayout make(String id, Item icon,
-                                   ToolLayout.ToolSlotDef toolSlot,
-                                   List<ToolLayout.InputSlotDef> inputs) {
+    public static ToolLayout layout(String namespace, String id, Item icon,
+                                    ToolLayout.ToolSlotDef toolSlot,
+                                    List<ToolLayout.InputSlotDef> inputs) {
         return new ToolLayout(id,
-                Component.translatable("layout.hephaestus_tools." + id),
-                Component.translatable("layout.hephaestus_tools." + id + ".description"),
+                Component.translatable("layout." + namespace + "." + id),
+                Component.translatable("layout." + namespace + "." + id + ".description"),
                 icon, toolSlot, inputs);
     }
 
-    private static ToolLayout.InputSlotDef in(int x, int y, Item part) {
+    private static ToolLayout make(String id, Item icon,
+                                   ToolLayout.ToolSlotDef toolSlot,
+                                   List<ToolLayout.InputSlotDef> inputs) {
+        return layout(NS, id, icon, toolSlot, inputs);
+    }
+
+    public static ToolLayout.InputSlotDef in(int x, int y, Item part) {
         return new ToolLayout.InputSlotDef(x, y, part);
     }
 
@@ -34,7 +43,7 @@ public class ToolLayouts {
         return new ToolLayout.InputSlotDef(x, y);
     }
 
-    private static final ToolLayout.ToolSlotDef HIDDEN = new ToolLayout.ToolSlotDef(-1, -1, true);
+    public static final ToolLayout.ToolSlotDef HIDDEN = new ToolLayout.ToolSlotDef(-1, -1, true);
 
     public static final ToolLayout REPAIR = make("repair", Items.EXPERIENCE_BOTTLE,
             new ToolLayout.ToolSlotDef(33, 41),
@@ -172,26 +181,31 @@ public class ToolLayouts {
             ))
             : null;
 
-    public static final ToolLayout PLATE_HELMET = armor("plate_helmet", ModItems.PLATE_HELMET.get(), ModItems.HELMET_PLATING.get());
-    public static final ToolLayout PLATE_CHESTPLATE = armor("plate_chestplate", ModItems.PLATE_CHESTPLATE.get(), ModItems.CHESTPLATE_PLATING.get());
-    public static final ToolLayout PLATE_LEGGINGS = armor("plate_leggings", ModItems.PLATE_LEGGINGS.get(), ModItems.LEGGINGS_PLATING.get());
-    public static final ToolLayout PLATE_BOOTS = armor("plate_boots", ModItems.PLATE_BOOTS.get(), ModItems.BOOTS_PLATING.get());
-
-    private static ToolLayout armor(String id, Item result, Item part) {
-        return make(id, result, HIDDEN, List.of(in(25, 29, part), in(45, 49, part)));
-    }
-
-    public static final List<ToolLayout> ALL = Stream.of(
+    private static final List<ToolLayout> BUILT_IN = Stream.of(
             REPAIR,
             PICKAXE, SLEDGE_HAMMER, VEIN_HAMMER,
             MATTOCK, PAXEL, EXCAVATOR,
             HAND_AXE, BROAD_AXE,
             KAMA, SCYTHE,
-            DAGGER, SWORD, CLEAVER, MACE, SPEAR, BOW, STAFF,
-            PLATE_HELMET, PLATE_CHESTPLATE, PLATE_LEGGINGS, PLATE_BOOTS
+            DAGGER, SWORD, CLEAVER, MACE, SPEAR, BOW, STAFF
     ).filter(Objects::nonNull).toList();
 
-    public static final List<ToolLayout> CRAFTABLE = ALL.stream()
-            .filter(layout -> layout != VEIN_HAMMER)
-            .toList();
-}
+    private static List<ToolLayout> all;
+    private static List<ToolLayout> craftable;
+
+    public static List<ToolLayout> all() {
+        if (all == null) {
+            List<ToolLayout> out = new ArrayList<>(BUILT_IN);
+            for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.layouts(out::add);
+            all = List.copyOf(out);
+        }
+        return all;
+    }
+
+    public static List<ToolLayout> craftable() {
+        if (craftable == null) {
+            craftable = all().stream().filter(layout -> layout != VEIN_HAMMER).toList();
+        }
+        return craftable;
+    }
+}

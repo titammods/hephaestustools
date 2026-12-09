@@ -1,6 +1,7 @@
 package com.titammods.hephaestus_tools.tools.modifier;
 
-import com.titammods.hephaestus_tools.armor.ArmorModifiers;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.materials.tier.BuiltInTiers;
 import com.titammods.hephaestus_tools.tools.stat.HarvestTier;
@@ -68,7 +69,14 @@ public class ModifierEffects {
         register(FLAME,      (stats, lvl) -> {});
         register(SWEEPING,   (stats, lvl) -> {});
         for (Identifier staffModifier : StaffModifiers.ALL) register(staffModifier, (stats, lvl) -> {});
-        for (Identifier armorModifier : ArmorModifiers.ALL) register(armorModifier, (stats, lvl) -> {});
+    }
+
+    private static boolean extended;
+
+    private static void ensureExtensions() {
+        if (extended) return;
+        extended = true;
+        for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.modifierEffects(ModifierEffects::register);
     }
 
     private static Identifier id(String path) {
@@ -80,10 +88,12 @@ public class ModifierEffects {
     }
 
     public static ModifierEffect get(Identifier id) {
+        ensureExtensions();
         return EFFECTS.get(id);
     }
 
     public static boolean isKnown(Identifier id) {
+        ensureExtensions();
         return EFFECTS.containsKey(id);
     }
 }

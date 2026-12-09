@@ -1,12 +1,12 @@
 package com.titammods.hephaestus_tools.table;
 
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
-import com.titammods.hephaestus_tools.armor.ArmorModifiers;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.registry.ModItems;
 import com.titammods.hephaestus_tools.tables.menu.WorkbenchMenu;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.modifier.ModifierEffects;
 import com.titammods.hephaestus_tools.tools.nbt.ToolConstructionData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
@@ -46,23 +46,22 @@ public class ToolUpgrades {
         return currentLevel(tool, up) == 0 && usedSlots(tool) >= unlockedSlots(tool);
     }
 
-    private static final Map<String, Set<String>> INCOMPATIBLE = Map.ofEntries(
+    private static final Map<String, Set<String>> BUILT_IN_INCOMPATIBLE = Map.ofEntries(
             Map.entry("silk_touch", Set.of("fortune", "looting")),
             Map.entry("fortune",    Set.of("silk_touch")),
             Map.entry("looting",    Set.of("silk_touch")),
             Map.entry("corrosive_infusion",   Set.of("destructive_infusion", "steadfast_infusion", "vengeful_infusion")),
             Map.entry("destructive_infusion", Set.of("corrosive_infusion", "steadfast_infusion", "vengeful_infusion")),
             Map.entry("steadfast_infusion",   Set.of("corrosive_infusion", "destructive_infusion", "vengeful_infusion")),
-            Map.entry("vengeful_infusion",    Set.of("corrosive_infusion", "destructive_infusion", "steadfast_infusion")),
-            Map.entry("protection",            Set.of("fire_resistance", "blast_protection", "projectile_protection")),
-            Map.entry("fire_resistance",       Set.of("protection", "blast_protection", "projectile_protection")),
-            Map.entry("blast_protection",      Set.of("protection", "fire_resistance", "projectile_protection")),
-            Map.entry("projectile_protection", Set.of("protection", "fire_resistance", "blast_protection")));
+            Map.entry("vengeful_infusion",    Set.of("corrosive_infusion", "destructive_infusion", "steadfast_infusion")));
+
+    private static final Map<String, Set<String>> INCOMPATIBLE = new HashMap<>(BUILT_IN_INCOMPATIBLE);
 
     private static final Map<Item, Set<ToolRole>> TOOL_ROLES = new HashMap<>();
     private static boolean built = false;
 
     public static boolean hasIncompatible(ItemStack tool, ToolUpgrade up) {
+        ensure();
         Set<String> banned = INCOMPATIBLE.get(up.id().getPath());
         if (banned == null) return false;
         for (ToolConstructionData.ModifierEntry e : ToolStack.getModifiers(tool))
@@ -117,14 +116,14 @@ public class ToolUpgrades {
         role(ModItems.MACE.get(), ToolRole.COMBAT);
         role(ModItems.SPEAR.get(), ToolRole.COMBAT);
         role(ModItems.BOW.get(), ToolRole.COMBAT);
-        ArmorModifiers.addUpgrades(REGISTRY);
-        for (Item armor : List.of(ModItems.PLATE_HELMET.get(), ModItems.PLATE_CHESTPLATE.get(),
-                ModItems.PLATE_LEGGINGS.get(), ModItems.PLATE_BOOTS.get())) {
-            TOOL_ROLES.put(armor, EnumSet.copyOf(ArmorModifiers.rolesFor(((ModifiableArmorItem) armor).getArmorType())));
-        }
         if (NeoVitaeCompat.LOADED) {
             StaffModifiers.addUpgrades(REGISTRY);
             role(NeoVitaeCompat.STAFF.get(), ToolRole.MAGIC);
+        }
+        for (ToolsExtension extension : HephaestusToolsApi.extensions()) {
+            extension.upgrades(REGISTRY);
+            extension.roles((tool, roles) -> TOOL_ROLES.put(tool, EnumSet.copyOf(roles)));
+            extension.incompatibleUpgrades(INCOMPATIBLE::put);
         }
     }
 
@@ -231,7 +230,7 @@ public class ToolUpgrades {
     }
 
     private static boolean check(Player p, ItemStack tool, ToolUpgrade up, boolean loose) {
-        if (p == null || !(tool.getItem() instanceof ModifiableItem || tool.getItem() instanceof ModifiableArmorItem)
+        if (p == null || !(tool.getItem() instanceof IModifiable)
                 || !ToolStack.isInitialized(tool)
                 || tool.getCount() != 1 || !availableFor(tool.getItem()).contains(up)) return false;
         if (hasIncompatible(tool, up)) return false;
@@ -299,4 +298,4 @@ public class ToolUpgrades {
         }
         if (remaining < amount) inv.setChanged();
     }
-}
+}

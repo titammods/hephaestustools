@@ -53,4 +53,4 @@ public class HephaestusTools {
             RecipeSync.register(() -> ModRecipes.CASTING_TABLE_TYPE.get());
         }
     }
-}
+}

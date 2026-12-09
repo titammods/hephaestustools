@@ -1,15 +1,12 @@
 package com.titammods.hephaestus_tools.client;
 
 import com.titammods.hephaestus_tools.HephaestusTools;
-import com.titammods.hephaestus_tools.client.armor.PlateArmorModel;
-import com.titammods.hephaestus_tools.client.armor.PlateArmorRenderer;
 import com.titammods.hephaestus_tools.client.renderer.ArsenalTableRenderer;
 import com.titammods.hephaestus_tools.client.renderer.ToolItemRenderer;
 import com.titammods.hephaestus_tools.client.workbench.AnimHammer;
 import com.titammods.hephaestus_tools.client.workbench.WorkbenchHandLayer;
 import com.titammods.hephaestus_tools.client.workbench.WorkbenchPlayerAnim;
 import com.titammods.hephaestus_tools.registry.ModBlocks;
-import com.titammods.hephaestus_tools.registry.ModItems;
 import com.titammods.hephaestus_tools.registry.ModMenus;
 import com.titammods.hephaestus_tools.tables.screen.ArsenalTableScreen;
 import com.titammods.hephaestus_tools.tables.screen.ForgeStorageScreen;
@@ -34,7 +31,6 @@ import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyE
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @EventBusSubscriber(modid = HephaestusTools.MOD_ID, value = Dist.CLIENT)
@@ -71,22 +67,7 @@ public class ClientModEvents {
     }
 
     @SubscribeEvent
-    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(PlateArmorModel.HELMET, PlateArmorModel::createHelmetLayer);
-        event.registerLayerDefinition(PlateArmorModel.CHESTPLATE, PlateArmorModel::createChestplateLayer);
-        event.registerLayerDefinition(PlateArmorModel.LEGGINGS, PlateArmorModel::createLeggingsLayer);
-        event.registerLayerDefinition(PlateArmorModel.BOOTS, PlateArmorModel::createBootsLayer);
-    }
-
-    @SubscribeEvent
-    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(PlateArmorRenderer.INSTANCE, ModItems.PLATE_HELMET.get(), ModItems.PLATE_CHESTPLATE.get(),
-                ModItems.PLATE_LEGGINGS.get(), ModItems.PLATE_BOOTS.get());
-    }
-
-    @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
-        PlateArmorRenderer.bake(event.getEntityModels());
         for (PlayerModelType skin : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
             if (renderer != null) renderer.addLayer(new WorkbenchHandLayer(renderer));
@@ -118,4 +99,4 @@ public class ClientModEvents {
             WorkbenchPlayerAnim.register();
         });
     }
-}
+}

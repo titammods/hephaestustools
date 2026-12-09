@@ -121,20 +121,14 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
             Map.entry("bow", List.of(
                     "item/tool/bow/grip",
                     "item/tool/bow/limb",
-                    "item/tool/bow/string")),
-            Map.entry("plate_helmet", List.of(
-                    "item/armor/plate_helmet_plating",
-                    "item/armor/plate_helmet_malha")),
-            Map.entry("plate_chestplate", List.of(
-                    "item/armor/plate_chestplate_plating",
-                    "item/armor/plate_chestplate_malha")),
-            Map.entry("plate_leggings", List.of(
-                    "item/armor/plate_leggings_plating",
-                    "item/armor/plate_leggings_malha")),
-            Map.entry("plate_boots", List.of(
-                    "item/armor/plate_boots_plating",
-                    "item/armor/plate_boots_malha"))
+                    "item/tool/bow/string"))
     );
+
+    private static final Map<Identifier, List<String>> EXTRA_LAYERS = new ConcurrentHashMap<>();
+
+    public static void registerLayers(Item item, List<String> layers) {
+        EXTRA_LAYERS.put(BuiltInRegistries.ITEM.getKey(item), List.copyOf(layers));
+    }
 
     private static final Map<String, List<String>> WORKBENCH_LAYERS = Map.ofEntries(
             Map.entry("hand_axe", List.of(
@@ -146,6 +140,8 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
     public static List<String> workbenchLayersFor(Item item) {
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return null;
+        List<String> extra = EXTRA_LAYERS.get(id);
+        if (extra != null) return extra;
         List<String> layers = WORKBENCH_LAYERS.get(id.getPath());
         return layers != null ? layers : TOOL_LAYERS.get(id.getPath());
     }
@@ -162,10 +158,13 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
     public static List<String> layersFor(Item item) {
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return null;
-        return TOOL_LAYERS.get(id.getPath());
+        List<String> extra = EXTRA_LAYERS.get(id);
+        return extra != null ? extra : TOOL_LAYERS.get(id.getPath());
     }
 
     private static Identifier png(String path) {
+        int split = path.indexOf(':');
+        if (split >= 0) return Identifier.fromNamespaceAndPath(path.substring(0, split), "textures/" + path.substring(split + 1) + ".png");
         return Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, "textures/" + path + ".png");
     }
 
@@ -427,4 +426,4 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
                 .setNormal(nx, ny, nz);
     }
 
-}
+}

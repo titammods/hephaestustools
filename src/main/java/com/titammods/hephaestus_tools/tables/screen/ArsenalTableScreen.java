@@ -2,8 +2,7 @@ package com.titammods.hephaestus_tools.tables.screen;
 
 import com.titammods.hephaestus_tools.tools.stat.ToolStats;
 import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
-import com.titammods.hephaestus_tools.armor.ArmorBuildHandler;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.HephaestusTools;
@@ -319,7 +318,7 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
             text(g, tr(menu.getActiveTab() == 0 ? "preview_hint" : "insert_tool"), 300, 68, 62, .65f, C_HINT);
             return;
         }
-        if (details.getItem() instanceof ModifiableArmorItem armor) {
+        if (details.getItem() instanceof IModifiable armor && armor.statProfile() == IModifiable.StatProfile.ARMOR) {
             drawArmorStats(g, armor);
             return;
         }
@@ -364,7 +363,7 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
         if (traitDetails.isEmpty()) text(g, tr("no_traits"), 300, menu.getActiveTab() == 0 ? 133 : 127, 74, .6f, C_HINT);
     }
 
-    private void drawArmorStats(GuiGraphicsExtractor g, ModifiableArmorItem armor) {
+    private void drawArmorStats(GuiGraphicsExtractor g, IModifiable armor) {
         ToolPropertiesData properties = ToolStack.getProperties(details);
         int durability = properties.getDurability();
         String[] names = {"durability", "armor", "armor_toughness", "knockback_resistance", "enchantability"};
@@ -388,7 +387,7 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
         var parts = ToolBuildHandler.getToolParts(details.getItem());
         for (int i = 0; i < materials.size(); i++) {
             var mat = materials.get(i);
-            for (var trait : ArmorBuildHandler.traits(ArmorBuildHandler.partStats(List.of(mat), armor.getArmorType()))) {
+            for (var trait : armor.partTraits(mat, i)) {
                 Component traitName = ToolTooltipBuilder.traitName(trait);
                 Component materialName = Component.translatable(mat.translationKey());
                 Component partName = i < parts.size() ? new ItemStack(parts.get(i)).getHoverName() : Component.literal("");

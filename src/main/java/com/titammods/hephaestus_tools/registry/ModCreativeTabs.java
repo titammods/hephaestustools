@@ -1,11 +1,12 @@
 package com.titammods.hephaestus_tools.registry;
 
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.materials.MaterialStats;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
-import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -83,36 +84,15 @@ public class ModCreativeTabs {
                                 }
                             }
                         }
-                        for (var armorPart : ModItems.ARMOR_PARTS) {
-                            ArmorPartItem item = armorPart.get();
-                            if (materials.isEmpty()) {
-                                output.accept(item);
-                                continue;
-                            }
-                            for (var material : materials) {
-                                if (material.armorStats(item.getArmorType()).isPresent()) {
-                                    output.accept(item.withMaterial(material.id()));
-                                }
-                            }
+                        for (ToolsExtension extension : HephaestusToolsApi.extensions()) {
+                            extension.creativeTabItems(materials, output::accept);
                         }
                         output.accept(ModItems.PATTERN.get());
                         output.accept(ModItems.FORGE_KEY.get());
-                        for (var armorItem : List.of(ModItems.PLATE_HELMET.get(), ModItems.PLATE_CHESTPLATE.get(),
-                                ModItems.PLATE_LEGGINGS.get(), ModItems.PLATE_BOOTS.get())) {
-                            if (materials.isEmpty()) {
-                                output.accept(armorItem);
-                                continue;
-                            }
-                            for (var material : materials) {
-                                if (material.armorStats(armorItem.getArmorType()).isPresent()) {
-                                    output.accept(ToolBuildHandler.buildSingleMaterial(armorItem, material.id()));
-                                }
-                            }
-                        }
                         for (var cast : ModItems.CASTS) output.accept(cast.get());
                         for (var cast : NeoVitaeCompat.casts()) output.accept(cast);
                         output.accept(ModBlocks.ARSENAL_TABLE.get());
                     })
                     .build()
     );
-}
+}

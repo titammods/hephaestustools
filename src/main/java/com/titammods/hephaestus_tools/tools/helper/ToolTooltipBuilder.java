@@ -1,8 +1,7 @@
 package com.titammods.hephaestus_tools.tools.helper;
 
 import net.minecraft.world.item.equipment.ArmorType;
-import com.titammods.hephaestus_tools.tools.part.ArmorPartItem;
-import com.titammods.hephaestus_tools.armor.ModifiableArmorItem;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.MaterialId;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
@@ -82,7 +81,7 @@ public class ToolTooltipBuilder {
 
         out.add(durabilityLine(stack));
 
-        if (stack.getItem() instanceof ModifiableArmorItem) {
+        if (stack.getItem() instanceof IModifiable modifiable && modifiable.statProfile() == IModifiable.StatProfile.ARMOR) {
             out.add(statLine("armor", num(p.getStat(ToolStats.ARMOR, 0f)), C_ARMOR));
             float toughness = p.getStat(ToolStats.ARMOR_TOUGHNESS, 0f);
             if (toughness > 0f) out.add(statLine("armor_toughness", num(toughness), C_TOUGHNESS));
@@ -146,9 +145,7 @@ public class ToolTooltipBuilder {
                     .withStyle(s -> s.withColor(color));
             out.add(name);
 
-            out.addAll(part instanceof ArmorPartItem armorPart
-                    ? armorPartStats(matId, armorPart.getArmorType())
-                    : partStats(matId, part.getPartSlot()));
+            out.addAll(part.materialStats(matId));
             if (i != count - 1) out.add(Component.empty());
         }
         return out;

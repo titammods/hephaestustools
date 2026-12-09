@@ -63,7 +63,7 @@ public final class ToolBuildHandler {
     }
 
     public static int getPartCount(Item toolItem) {
-        for (var layout : ToolLayouts.ALL) {
+        for (var layout : ToolLayouts.all()) {
             if (layout.iconItem() == toolItem) {
                 return Math.max(1, layout.inputs().size());
             }
@@ -72,7 +72,7 @@ public final class ToolBuildHandler {
     }
 
     public static List<Item> getToolParts(Item toolItem) {
-        for (var layout : ToolLayouts.ALL) {
+        for (var layout : ToolLayouts.all()) {
             if (layout.iconItem() == toolItem) {
                 List<Item> parts = new ArrayList<>();
                 for (var def : layout.inputs()) {
@@ -210,4 +210,4 @@ public final class ToolBuildHandler {
 
         return builder.build();
     }
-}
+}
