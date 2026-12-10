@@ -160,6 +160,7 @@ public class ToolStack {
         int value = 31 * hash.getAsInt() + ToolTraits.fingerprint(tool, materials);
         value = 31 * value + TierManager.getInstance().fingerprint();
         value = 31 * value + BuiltInRegistries.ITEM.getKey(tool).hashCode();
+        if (tool instanceof IModifiable modifiable) value = 31 * value + modifiable.fingerprint(materials);
         for (ToolConstructionData.ModifierEntry modifier : construction.modifiers()) {
             value = 31 * value + modifier.id().hashCode();
             value = 31 * value + modifier.level();

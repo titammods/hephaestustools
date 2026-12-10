@@ -27,6 +27,10 @@ public interface IModifiable {
         return false;
     }
 
+    default int fingerprint(List<MaterialId> materials) {
+        return 0;
+    }
+
     default List<TraitInstance> partTraits(MaterialId material, int index) {
         List<Item> parts = ToolBuildHandler.getToolParts((Item) this);
         return ToolTraits.ofPart(material, ToolBuildHandler.partRole(parts, index));

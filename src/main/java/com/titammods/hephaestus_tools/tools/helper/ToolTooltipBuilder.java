@@ -1,6 +1,5 @@
 package com.titammods.hephaestus_tools.tools.helper;
 
-import net.minecraft.world.item.equipment.ArmorType;
 import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.materials.Material;
 import com.titammods.hephaestus_tools.materials.MaterialId;
@@ -199,21 +198,6 @@ public class ToolTooltipBuilder {
         return out;
     }
 
-    public static List<Component> armorPartStats(MaterialId matId, ArmorType type) {
-        List<Component> out = new ArrayList<>();
-        Material material = MaterialManager.getInstance().getMaterial(matId);
-        if (material == null) return out;
-        material.armorStats(type).ifPresent(st -> {
-            out.add(statLine("durability", num(st.durability()), C_DURABILITY));
-            out.add(statLine("armor", num(st.armor()), C_ARMOR));
-            if (st.toughness() > 0f) out.add(statLine("armor_toughness", num(st.toughness()), C_TOUGHNESS));
-            if (st.knockbackResistance() > 0f)
-                out.add(statLine("knockback_resistance", num(st.knockbackResistance()), C_KNOCKBACK));
-            out.add(statLine("enchantability", num(st.enchantability()), 0xFFFFFF));
-        });
-        return out;
-    }
-
     public static List<Component> modifiers(ItemStack stack, boolean detailed) {
         return modifiers(stack, detailed, Map.of());
     }
@@ -249,7 +233,7 @@ public class ToolTooltipBuilder {
         return Component.translatable("tool_stat.hephaestus_tools." + statKey);
     }
 
-    private static Component statLine(String statKey, MutableComponent value, int rgb) {
+    public static Component statLine(String statKey, MutableComponent value, int rgb) {
         return TooltipFormat.labeled(prefix(statKey), value, rgb);
     }
 
@@ -264,7 +248,7 @@ public class ToolTooltipBuilder {
         return TooltipFormat.fraction(prefix("durability"), cur, max);
     }
 
-    private static MutableComponent num(float f) {
+    public static MutableComponent num(float f) {
         return TooltipFormat.number(f);
     }
 

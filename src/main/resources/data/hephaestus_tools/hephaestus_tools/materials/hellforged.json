@@ -44,37 +44,5 @@
         "id": "siphoning"
       }
     ]
-  },
-  "helmet_stats": {
-    "durability": 374,
-    "armor": 3.0,
-    "toughness": 3.0,
-    "knockback_resistance": 0.1,
-    "enchantability": 14,
-    "trait": "fireproof"
-  },
-  "chestplate_stats": {
-    "durability": 544,
-    "armor": 8.0,
-    "toughness": 3.0,
-    "knockback_resistance": 0.1,
-    "enchantability": 14,
-    "trait": "fireproof"
-  },
-  "leggings_stats": {
-    "durability": 510,
-    "armor": 6.5,
-    "toughness": 3.0,
-    "knockback_resistance": 0.1,
-    "enchantability": 14,
-    "trait": "fireproof"
-  },
-  "boots_stats": {
-    "durability": 442,
-    "armor": 2.5,
-    "toughness": 3.0,
-    "knockback_resistance": 0.1,
-    "enchantability": 14,
-    "trait": "fireproof"
   }
 }

@@ -1,6 +1,5 @@
 package com.titammods.hephaestus_tools.materials.trait;
 
-import com.titammods.hephaestus_tools.effect.types.WearReductionEffect;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.effect.DoubleLevelValue;
 import com.titammods.hephaestus_tools.effect.EffectOperation;
@@ -19,21 +18,15 @@ import com.titammods.hephaestus_tools.effect.scales.WearScale;
 import com.titammods.hephaestus_tools.effect.types.BeheadEffect;
 import com.titammods.hephaestus_tools.effect.types.BonusDamageEffect;
 import com.titammods.hephaestus_tools.effect.types.BreakSpeedEffect;
-import com.titammods.hephaestus_tools.effect.types.DamageReductionEffect;
 import com.titammods.hephaestus_tools.effect.types.IndestructibleEffect;
 import com.titammods.hephaestus_tools.effect.types.PullItemsEffect;
-import com.titammods.hephaestus_tools.effect.types.ReflectDamageEffect;
 import com.titammods.hephaestus_tools.effect.types.RepairEffect;
 import com.titammods.hephaestus_tools.effect.types.StatAddEffect;
 import com.titammods.hephaestus_tools.effect.types.StatMultiplyEffect;
-import com.titammods.hephaestus_tools.effect.types.WornEffect;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,16 +71,6 @@ public class BuiltInTraits {
                 new BonusDamageEffect(EffectOperation.ADD, ScaledAmount.scaled(1.5f, new ColdScale(0.75f))));
         add(out, "unbreakable", IndestructibleEffect.INSTANCE);
         add(out, "beheading", new BeheadEffect(LevelValue.of(0.25f), beheadingHeads(), true));
-        add(out, "bulwark", 2, new DamageReductionEffect(levels(0.03f, 0.05f)));
-        add(out, "fireproof", 2, new DamageReductionEffect(levels(0.10f, 0.18f), DamageTypeTags.IS_FIRE));
-        add(out, "blast_guard", 2, new DamageReductionEffect(levels(0.10f, 0.18f), DamageTypeTags.IS_EXPLOSION));
-        add(out, "deflecting", 2, new DamageReductionEffect(levels(0.10f, 0.18f), DamageTypeTags.IS_PROJECTILE));
-        add(out, "spiked", 2, new ReflectDamageEffect(levels(0.10f, 0.18f), levels(1.0f, 2.0f)));
-        add(out, "aquatic", 1, new WornEffect(MobEffects.WATER_BREATHING, 0));
-        add(out, "cushioned", 2, new DamageReductionEffect(levels(0.15f, 0.25f), DamageTypeTags.IS_FALL));
-        add(out, "enduring", 2, new WearReductionEffect(levels(0.15f, 0.25f)));
-        add(out, "charged", 2, new ReflectDamageEffect(levels(0.10f, 0.18f), levels(1.5f, 2.5f)));
-        add(out, "hallowed", 2, DamageReductionEffect.fromAttackers(levels(0.10f, 0.18f), EntityTypeTags.UNDEAD));
         return out;
     }
 
@@ -103,17 +86,7 @@ public class BuiltInTraits {
         return heads;
     }
 
-    private static LevelValue levels(float... values) {
-        List<Float> list = new ArrayList<>();
-        for (float value : values) list.add(value);
-        return new LevelValue(list);
-    }
-
-    private static void add(Map<Identifier, TraitDefinition> out, String path, int maxLevel, ToolEffect... effects) {
-        out.put(Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, path), new TraitDefinition(maxLevel, List.of(effects)));
-    }
-
     private static void add(Map<Identifier, TraitDefinition> out, String path, ToolEffect... effects) {
         out.put(Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, path), new TraitDefinition(1, List.of(effects)));
     }
-}
+}

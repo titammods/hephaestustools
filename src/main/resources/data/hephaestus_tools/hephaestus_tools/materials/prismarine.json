@@ -30,33 +30,5 @@
   },
   "binding_stats": {
     "durability": 60
-  },
-  "helmet_stats": {
-    "durability": 176,
-    "armor": 2.0,
-    "toughness": 0.2,
-    "enchantability": 14,
-    "trait": "aquatic"
-  },
-  "chestplate_stats": {
-    "durability": 256,
-    "armor": 6.0,
-    "toughness": 0.2,
-    "enchantability": 14,
-    "trait": "aquatic"
-  },
-  "leggings_stats": {
-    "durability": 240,
-    "armor": 5.0,
-    "toughness": 0.2,
-    "enchantability": 14,
-    "trait": "aquatic"
-  },
-  "boots_stats": {
-    "durability": 208,
-    "armor": 2.0,
-    "toughness": 0.2,
-    "enchantability": 14,
-    "trait": "aquatic"
   }
 }
