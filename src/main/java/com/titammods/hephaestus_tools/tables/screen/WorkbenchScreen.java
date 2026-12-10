@@ -1,8 +1,7 @@
 package com.titammods.hephaestus_tools.tables.screen;
 
-import com.titammods.hephaestus_tools.tools.stat.ToolStats;
-import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.api.item.IModifiable;
+import com.titammods.hephaestus_tools.api.item.StatRow;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.client.renderer.ToolItemRenderer;
@@ -855,8 +854,10 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
             wrapped(g, tr("preview_hint"), x, y, w, .6f, INK2, 4);
         } else {
             collectTraits();
-            if (details.getItem() instanceof IModifiable armor && armor.statProfile() == IModifiable.StatProfile.ARMOR) {
-                y = drawArmorStatus(g, x, y, w);
+            List<StatRow> rows = details.getItem() instanceof IModifiable modifiable
+                    ? modifiable.statRows(details, ToolStack.getProperties(details)) : null;
+            if (rows != null) {
+                y = drawCustomStatus(g, x, y, w, rows);
                 drawPartsBlock(g, x, y, w);
                 return;
             }
@@ -1914,31 +1915,28 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
         return ToolTraits.ofPart(mat, ToolBuildHandler.partRole(parts, index));
     }
 
-    private int drawArmorStatus(GuiGraphicsExtractor g, int x, int y, int w) {
-        ToolPropertiesData now = ToolStack.getProperties(details);
-        ToolPropertiesData then = compare.isEmpty() || !(compare.getItem() instanceof IModifiable other
-                && other.statProfile() == IModifiable.StatProfile.ARMOR) ? null : ToolStack.getProperties(compare);
+    private int drawCustomStatus(GuiGraphicsExtractor g, int x, int y, int w, List<StatRow> rows) {
+        List<StatRow> other = compare.isEmpty() || !(compare.getItem() instanceof IModifiable modifiable)
+                ? null : modifiable.statRows(compare, ToolStack.getProperties(compare));
+        if (other != null && other.size() != rows.size()) other = null;
         boolean broken = ToolStack.isBroken(details);
-        String[] keys = {"stat_durability", "stat_armor", "stat_toughness", "stat_knockback", "stat_enchantability"};
-        String[] help = {"help_durability", "help_armor", "help_toughness", "help_knockback", "help_enchantability"};
-        float[] a = {now.getDurability(), now.getStat(ToolStats.ARMOR, 0f), now.getStat(ToolStats.ARMOR_TOUGHNESS, 0f),
-                now.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f), now.getEnchantability()};
-        float[] b = then == null ? null : new float[] {then.getDurability(), then.getStat(ToolStats.ARMOR, 0f),
-                then.getStat(ToolStats.ARMOR_TOUGHNESS, 0f), then.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f), then.getEnchantability()};
-        for (int i = 0; i < keys.length; i++) {
-            if (i == 0) inkSprite(g, spr("icon_durability"), x, y, 8);
-            text(g, tr(keys[i]), x + 11, y + 1, w - 64, .64f, broken && i > 0 && i < 4 ? INK_RED : INK2);
-            boolean whole = i == 0 || i == 4;
-            String value = i == 0
-                    ? Math.max(0, Math.round(a[0]) - ToolStack.getCurrentDamage(details)) + "/" + Math.round(a[0])
-                    : whole ? String.valueOf(Math.round(a[i])) : fmt1(a[i]);
+        for (int i = 0; i < rows.size(); i++) {
+            StatRow row = rows.get(i);
+            float a = row.value();
+            Float b = other == null ? null : other.get(i).value();
+            if (row.durabilityIcon()) inkSprite(g, spr("icon_durability"), x, y, 8);
+            text(g, row.label(), x + 11, y + 1, w - 64, .64f, broken && row.dimWhenBroken() ? INK_RED : INK2);
+            boolean whole = row.whole() || row.fraction();
+            String value = row.fraction()
+                    ? Math.max(0, Math.round(a) - ToolStack.getCurrentDamage(details)) + "/" + Math.round(a)
+                    : whole ? String.valueOf(Math.round(a)) : fmt1(a);
             textRight(g, Component.literal(value), x + w, y + 1, 40, .68f, INK);
-            if (b != null && Math.abs(b[i] - a[i]) > 0.001f) {
-                float d = b[i] - a[i];
+            if (b != null && Math.abs(b - a) > 0.001f) {
+                float d = b - a;
                 String t = (d > 0 ? "+" : "") + (whole ? String.valueOf(Math.round(d)) : fmt1(d));
                 textRight(g, Component.literal(t), x + w - Math.round(font.width(value) * .68f * TEXT_BOOST) - 4, y + 1, 30, .6f, d > 0 ? INK_GREEN : INK_RED);
             }
-            tip(x, y - 1, w, 11, tr(keys[i]), Component.literal(fmt(a[i]) + (b != null ? " → " + fmt(b[i]) : "")), tr(help[i]));
+            tip(x, y - 1, w, 11, row.label(), Component.literal(fmt(a) + (b != null ? " → " + fmt(b) : "")), row.help());
             y += 11;
         }
         if (broken) {

@@ -39,9 +39,6 @@ public class ToolTooltipBuilder {
     private static final int C_ATTACK_DAMAGE = 0xD76464;
     private static final int C_ATTACK_SPEED  = 0x8547CC;
     private static final int C_MINING_SPEED  = 0x78A0CD;
-    private static final int C_ARMOR         = 0x8FB8E8;
-    private static final int C_TOUGHNESS     = 0x6FD3C8;
-    private static final int C_KNOCKBACK     = 0xC8A86F;
 
     private static final Component HOLD_SHIFT = TooltipKey.SHIFT.hint("tooltip.hephaestus_tools.hold_shift");
     private static final Component HOLD_CTRL = TooltipKey.CTRL.hint("tooltip.hephaestus_tools.hold_ctrl");
@@ -80,17 +77,12 @@ public class ToolTooltipBuilder {
 
         out.add(durabilityLine(stack));
 
-        if (stack.getItem() instanceof IModifiable modifiable && modifiable.statProfile() == IModifiable.StatProfile.ARMOR) {
-            out.add(statLine("armor", num(p.getStat(ToolStats.ARMOR, 0f)), C_ARMOR));
-            float toughness = p.getStat(ToolStats.ARMOR_TOUGHNESS, 0f);
-            if (toughness > 0f) out.add(statLine("armor_toughness", num(toughness), C_TOUGHNESS));
-            float knockback = p.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f);
-            if (knockback > 0f) out.add(statLine("knockback_resistance", num(knockback), C_KNOCKBACK));
-            if (detailed) {
-                out.add(statLine("enchantability",
-                        Component.literal(Integer.toString(p.getEnchantability())), 0xFFFFFF));
+        if (stack.getItem() instanceof IModifiable modifiable) {
+            List<Component> custom = modifiable.tooltipStats(stack, p, detailed);
+            if (custom != null) {
+                out.addAll(custom);
+                return out;
             }
-            return out;
         }
 
         out.add(statLine("attack_damage", num(1.0f + p.getAttackDamage()), C_ATTACK_DAMAGE));
@@ -231,6 +223,10 @@ public class ToolTooltipBuilder {
 
     private static MutableComponent prefix(String statKey) {
         return Component.translatable("tool_stat.hephaestus_tools." + statKey);
+    }
+
+    public static Component statLine(MutableComponent label, MutableComponent value, int rgb) {
+        return TooltipFormat.labeled(label, value, rgb);
     }
 
     public static Component statLine(String statKey, MutableComponent value, int rgb) {

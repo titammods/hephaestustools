@@ -1,8 +1,7 @@
 package com.titammods.hephaestus_tools.tables.screen;
 
-import com.titammods.hephaestus_tools.tools.stat.ToolStats;
-import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.api.item.IModifiable;
+import com.titammods.hephaestus_tools.api.item.StatRow;
 import com.titammods.hephaestus_tools.compat.neovitae.NeoVitaeCompat;
 import com.titammods.hephaestus_tools.compat.neovitae.StaffModifiers;
 import com.titammods.hephaestus_tools.HephaestusTools;
@@ -318,9 +317,12 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
             text(g, tr(menu.getActiveTab() == 0 ? "preview_hint" : "insert_tool"), 300, 68, 62, .65f, C_HINT);
             return;
         }
-        if (details.getItem() instanceof IModifiable armor && armor.statProfile() == IModifiable.StatProfile.ARMOR) {
-            drawArmorStats(g, armor);
-            return;
+        if (details.getItem() instanceof IModifiable modifiable) {
+            List<StatRow> rows = modifiable.statRows(details, ToolStack.getProperties(details));
+            if (rows != null) {
+                drawCustomStats(g, modifiable, rows);
+                return;
+            }
         }
         String[] names = {"durability", "mining_speed", "harvest", "attack_damage", "attack_speed"};
         String[] values = {String.valueOf(ToolStack.getDurability(details)), fmt(ToolStack.getMiningSpeed(details)),
@@ -363,21 +365,16 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
         if (traitDetails.isEmpty()) text(g, tr("no_traits"), 300, menu.getActiveTab() == 0 ? 133 : 127, 74, .6f, C_HINT);
     }
 
-    private void drawArmorStats(GuiGraphicsExtractor g, IModifiable armor) {
-        ToolPropertiesData properties = ToolStack.getProperties(details);
-        int durability = properties.getDurability();
-        String[] names = {"durability", "armor", "armor_toughness", "knockback_resistance", "enchantability"};
-        String[] values = {
-                Math.max(0, durability - ToolStack.getCurrentDamage(details)) + "/" + durability,
-                fmt(properties.getStat(ToolStats.ARMOR, 0f)),
-                fmt(properties.getStat(ToolStats.ARMOR_TOUGHNESS, 0f)),
-                fmt(properties.getStat(ToolStats.KNOCKBACK_RESISTANCE, 0f)),
-                String.valueOf(properties.getEnchantability())};
-        for (int i = 0; i < names.length; i++) {
+    private void drawCustomStats(GuiGraphicsExtractor g, IModifiable modifiable, List<StatRow> rows) {
+        boolean broken = ToolStack.isBroken(details);
+        for (int i = 0; i < rows.size(); i++) {
+            StatRow row = rows.get(i);
             int rowY = 64 + i * (menu.getActiveTab() == 0 ? 11 : 10);
-            if (i == 0) atlas(g, STAT_ICONS[0], 300, rowY, 8, STAT_ICONS[0][3]);
-            text(g, tr(names[i]), 312, rowY + 2, 36, .55f, ToolStack.isBroken(details) && i > 0 && i < 4 ? C_HINT : C_LABEL);
-            Component value = Component.literal(values[i]);
+            if (row.durabilityIcon()) atlas(g, STAT_ICONS[0], 300, rowY, 8, STAT_ICONS[0][3]);
+            text(g, row.shortLabel(), 312, rowY + 2, 36, .55f, broken && row.dimWhenBroken() ? C_HINT : C_LABEL);
+            Component value = Component.literal(row.fraction()
+                    ? Math.max(0, Math.round(row.value()) - ToolStack.getCurrentDamage(details)) + "/" + Math.round(row.value())
+                    : row.whole() ? String.valueOf(Math.round(row.value())) : fmt(row.value()));
             float scale = Math.min(.6f, 22f / Math.max(1, font.width(value)));
             int valueRight = LATERAL_RIGHT_X + STATS_W - STATS_PADDING;
             text(g, value, valueRight - Math.round(font.width(value) * scale), rowY + 2, 22, scale, C_VALUE);
@@ -387,7 +384,7 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
         var parts = ToolBuildHandler.getToolParts(details.getItem());
         for (int i = 0; i < materials.size(); i++) {
             var mat = materials.get(i);
-            for (var trait : armor.partTraits(mat, i)) {
+            for (var trait : modifiable.partTraits(mat, i)) {
                 Component traitName = ToolTooltipBuilder.traitName(trait);
                 Component materialName = Component.translatable(mat.translationKey());
                 Component partName = i < parts.size() ? new ItemStack(parts.get(i)).getHoverName() : Component.literal("");
