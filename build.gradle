@@ -120,8 +120,31 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+static int compareVersions(String a, String b) {
+    def pa = a.tokenize('.-+')
+    def pb = b.tokenize('.-+')
+    for (int i = 0; i < Math.max(pa.size(), pb.size()); i++) {
+        def x = i < pa.size() ? pa[i] : '0'
+        def y = i < pb.size() ? pb[i] : '0'
+        int c = (x.isInteger() && y.isInteger()) ? (x as Integer) <=> (y as Integer) : x <=> y
+        if (c != 0) return c
+    }
+    return 0
+}
+
+def titamlibLocalDir = new File(System.getProperty('user.home'), '.m2/repository/com/titammods/titamlib')
+def titamlibLocalVersion = (titamlibLocalDir.listFiles() ?: [] as File[])
+        .findAll { it.isDirectory() && new File(it, "titamlib-${it.name}.jar").exists() }
+        .collect { it.name }
+        .findAll { compareVersions(it, titamlib_version) >= 0 }
+        .max { a, b -> compareVersions(a, b) }
+
 dependencies {
-    implementation "com.titammods:titamlib:${titamlib_version}"
+    if (titamlibLocalVersion != null) {
+        implementation "com.titammods:titamlib:${titamlibLocalVersion}"
+    } else {
+        implementation "curse.maven:titam-library-1862541:${titamlib_curse_file}"
+    }
 
     compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-26.1.2-neoforge:${jei_version}"
