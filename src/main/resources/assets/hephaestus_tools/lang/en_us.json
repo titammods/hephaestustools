@@ -201,8 +201,6 @@
   "tool_stat.hephaestus_tools.fortune": "Fortune: ",
   "tool_stat.hephaestus_tools.looting": "Looting: ",
   "tooltip.hephaestus_tools.hold_ctrl": "Hold %s for more",
-  "key.hephaestus_tools.shift": "Shift",
-  "key.hephaestus_tools.ctrl": "Ctrl",
   "item.hephaestus_tools.pick_head_cast": "Pickaxe Head Cast",
   "item.hephaestus_tools.hammer_head_cast": "Maul Cast",
   "item.hephaestus_tools.small_axe_head_cast": "Axe Bit Cast",

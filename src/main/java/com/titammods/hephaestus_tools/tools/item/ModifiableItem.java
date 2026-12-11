@@ -19,8 +19,8 @@ import com.titammods.hephaestus_tools.tools.nbt.ToolConstructionData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.stat.ToolStats;
+import com.titammods.titamlib.tooltip.KeyedTooltip;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -62,7 +62,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -358,20 +357,10 @@ public abstract class ModifiableItem extends Item {
         }
 
         Map<ResourceLocation, Integer> bonus = ToolEnchantments.bonusLevels(stack, context.registries());
-        List<Component> lines = new ArrayList<>();
-        if (Screen.hasShiftDown()) {
-            lines.addAll(ToolTooltipBuilder.stats(stack, true, bonus));
-            List<Component> mods = ToolTooltipBuilder.modifiers(stack, true, bonus);
-            if (!mods.isEmpty()) {
-                lines.add(Component.empty());
-                lines.addAll(mods);
-            }
-        } else if (Screen.hasControlDown()) {
-            lines.addAll(ToolTooltipBuilder.components(stack, this));
-        } else {
-            lines.addAll(ToolTooltipBuilder.defaultInfo(stack, bonus));
-        }
-        tooltip.addAll(lines);
+        tooltip.addAll(KeyedTooltip.select(flag,
+                () -> KeyedTooltip.join(ToolTooltipBuilder.stats(stack, true, bonus), ToolTooltipBuilder.modifiers(stack, true, bonus)),
+                () -> ToolTooltipBuilder.components(stack, this),
+                () -> ToolTooltipBuilder.defaultInfo(stack, bonus)));
     }
 
     @Override

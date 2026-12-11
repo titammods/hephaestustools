@@ -201,8 +201,6 @@
   "tool_stat.hephaestus_tools.fortune": "Fortuna: ",
   "tool_stat.hephaestus_tools.looting": "Saque: ",
   "tooltip.hephaestus_tools.hold_ctrl": "Segure %s para ver mais",
-  "key.hephaestus_tools.shift": "Shift",
-  "key.hephaestus_tools.ctrl": "Ctrl",
   "item.hephaestus_tools.pick_head_cast": "Molde de Cabeça de Picareta",
   "item.hephaestus_tools.hammer_head_cast": "Molde de Malho",
   "item.hephaestus_tools.small_axe_head_cast": "Molde de Gume de Machado",
