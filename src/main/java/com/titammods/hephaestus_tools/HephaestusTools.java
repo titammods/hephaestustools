@@ -3,6 +3,10 @@ package com.titammods.hephaestus_tools;
 import com.titammods.hephaestus_tools.config.HephaestusConfig;
 import com.titammods.hephaestus_tools.datagen.ModDataGenerators;
 import com.titammods.hephaestus_tools.effect.EffectRegistries;
+import com.titammods.hephaestus_tools.materials.MaterialManager;
+import com.titammods.hephaestus_tools.materials.tier.TierManager;
+import com.titammods.hephaestus_tools.materials.trait.ToolTraitManager;
+import com.titammods.hephaestus_tools.materials.trait.TraitManager;
 import com.titammods.hephaestus_tools.registry.ModBlocks;
 import com.titammods.hephaestus_tools.registry.ModComponents;
 import com.titammods.hephaestus_tools.registry.ModCreativeTabs;
@@ -32,6 +36,11 @@ public class HephaestusTools {
         ModSounds.SOUNDS.register(modBus);
         EffectRegistries.register(modBus);
         modBus.addListener(ModDataMaps::register);
+
+        MaterialManager.register(modBus);
+        TierManager.register(modBus);
+        TraitManager.register(modBus);
+        ToolTraitManager.register(modBus);
 
         ModDataGenerators.register(modBus);
     }

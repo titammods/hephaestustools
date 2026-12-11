@@ -1,149 +1,68 @@
 package com.titammods.hephaestus_tools.materials;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
-import com.titammods.hephaestus_tools.materials.trait.ToolTraits;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import com.titammods.hephaestus_tools.HephaestusTools;
-import com.titammods.hephaestus_tools.network.SyncMaterialsPayload;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.titammods.hephaestus_tools.materials.trait.ToolTraits;
+import com.titammods.titamlib.data.SyncedJsonManager;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
 
-import java.util.*;
+import javax.annotation.Nullable;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
 
-@EventBusSubscriber(modid = HephaestusTools.MOD_ID)
-public class MaterialManager extends SimpleJsonResourceReloadListener {
+public class MaterialManager {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(MaterialManager.class);
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final String FOLDER = "hephaestus_tools/materials";
-    private static final String CONDITIONS_KEY = "neoforge:conditions";
+    private static final MaterialManager INSTANCE = new MaterialManager();
 
-    private static MaterialManager INSTANCE = new MaterialManager(ICondition.IContext.EMPTY);
+    private final SyncedJsonManager<MaterialId, Material> data = SyncedJsonManager
+            .builder(ResourceLocation.fromNamespaceAndPath(HephaestusTools.MOD_ID, "materials"), "hephaestus_tools/materials",
+                    Material.CODEC, MaterialId.STREAM_CODEC, Material.STREAM_CODEC)
+            .collect((target, file, material) -> target.put(material.id(), material))
+            .onReplace(ToolTraits::invalidate)
+            .build();
 
-    private final ICondition.IContext context;
-
-    private volatile Map<MaterialId, Material> materials = new LinkedHashMap<>();
-    private volatile Map<MaterialId, Integer> fingerprints = Map.of();
-
-    private MaterialManager(ICondition.IContext context) {
-        super(GSON, FOLDER);
-        this.context = context;
-    }
+    private MaterialManager() {}
 
     public static MaterialManager getInstance() {
         return INSTANCE;
     }
 
-    @Override
-    protected void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager manager, ProfilerFiller profiler) {
-        Map<MaterialId, Material> parsed = new LinkedHashMap<>();
-        int loaded = 0;
-        int failed = 0;
-        int skipped = 0;
-
-        for (Map.Entry<ResourceLocation, JsonElement> entry : resources.entrySet()) {
-            ResourceLocation loc = entry.getKey();
-            try {
-                if (!conditionsMet(entry.getValue())) {
-                    skipped++;
-                    continue;
-                }
-                Material material = Material.CODEC.parse(JsonOps.INSTANCE, entry.getValue())
-                        .getOrThrow(msg -> new IllegalStateException("Falha ao parsear material " + loc + ": " + msg));
-                parsed.put(material.id(), material);
-                loaded++;
-            } catch (Exception e) {
-                LOGGER.error("Falha ao carregar material {}: {}", loc, e.getMessage());
-                failed++;
-            }
-        }
-
-        replaceAll(parsed);
-        LOGGER.info("[HephaestusTools] Materiais carregados: {} OK, {} falhas, {} ignorados por condicao", loaded, failed, skipped);
-    }
-
-    private boolean conditionsMet(JsonElement json) {
-        if (!json.isJsonObject() || !json.getAsJsonObject().has(CONDITIONS_KEY)) return true;
-        List<ICondition> conditions = ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.getAsJsonObject().get(CONDITIONS_KEY))
-                .getOrThrow(msg -> new IllegalStateException(msg));
-        for (ICondition condition : conditions) {
-            if (!condition.test(context)) return false;
-        }
-        return true;
-    }
-
-    private void replaceAll(Map<MaterialId, Material> source) {
-        Map<MaterialId, Integer> next = new HashMap<>();
-        source.forEach((id, material) -> next.put(id, material.toString().hashCode()));
-        materials = source;
-        fingerprints = Map.copyOf(next);
-        ToolTraits.invalidate();
-    }
-
-    public OptionalInt fingerprint(List<MaterialId> ids) {
-        Map<MaterialId, Integer> known = fingerprints;
-        int hash = 1;
-        for (MaterialId id : ids) {
-            Integer part = known.get(id);
-            if (part == null) return OptionalInt.empty();
-            hash = 31 * hash + part;
-        }
-        return OptionalInt.of(hash);
+    public static void register(IEventBus modBus) {
+        INSTANCE.data.register(modBus);
     }
 
     public MaterialStats getStats(MaterialId id) {
-        Material mat = materials.get(id);
+        Material mat = data.get(id);
         return mat != null ? mat.headStats() : MaterialStats.EMPTY;
     }
 
     public MaterialStats getStatsForSlot(MaterialId id, int slot) {
-        Material mat = materials.get(id);
+        Material mat = data.get(id);
         return mat != null ? mat.getStatsForSlot(slot) : MaterialStats.emptyFor(slot);
     }
 
-    @javax.annotation.Nullable
+    @Nullable
     public Material getMaterial(MaterialId id) {
-        return materials.get(id);
+        return data.get(id);
     }
 
     public Collection<Material> getAllMaterials() {
-        return Collections.unmodifiableCollection(materials.values());
+        return data.all().values();
     }
 
     public Map<MaterialId, Material> copyOfMap() {
-        return Map.copyOf(materials);
+        return Map.copyOf(data.all());
     }
 
-    @SubscribeEvent
-    public static void onAddReloadListeners(AddReloadListenerEvent event) {
-        INSTANCE = new MaterialManager(event.getConditionContext());
-        event.addListener(INSTANCE);
-    }
-
-    @SubscribeEvent
-    public static void onDatapackSync(OnDatapackSyncEvent event) {
-        SyncMaterialsPayload payload = new SyncMaterialsPayload(INSTANCE.copyOfMap());
-        if (event.getPlayer() != null) {
-            PacketDistributor.sendToPlayer(event.getPlayer(), payload);
-        } else {
-            PacketDistributor.sendToAllPlayers(payload);
+    public OptionalInt fingerprint(List<MaterialId> ids) {
+        int hash = 1;
+        for (MaterialId id : ids) {
+            OptionalInt part = data.fingerprint(id);
+            if (part.isEmpty()) return OptionalInt.empty();
+            hash = 31 * hash + part.getAsInt();
         }
-    }
-
-    public static void receiveSync(Map<MaterialId, Material> synced) {
-        INSTANCE.replaceAll(new LinkedHashMap<>(synced));
-        LOGGER.info("[HephaestusTools] Materiais recebidos do servidor: {}", synced.size());
+        return OptionalInt.of(hash);
     }
 }
