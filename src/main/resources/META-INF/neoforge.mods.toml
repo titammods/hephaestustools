@@ -24,6 +24,13 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
+modId="titamlib"
+type="required"
+versionRange="[${titamlib_version},)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="hephaestus"
 type="optional"
 versionRange="[1.0.0,)"
