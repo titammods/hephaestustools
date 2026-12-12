@@ -9,12 +9,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
-
 public interface ToolEffect {
 
-    Codec<ToolEffect> CODEC = EffectRegistries.EFFECT_TYPE_REGISTRY.byNameCodec()
-            .dispatch(ToolEffect::codec, Function.identity());
+    Codec<ToolEffect> CODEC = EffectRegistries.EFFECTS.codec();
 
     MapCodec<? extends ToolEffect> codec();
 
