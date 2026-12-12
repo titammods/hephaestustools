@@ -176,12 +176,13 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         }
         return part < parts().size() && stack.is(parts().get(part))
                 && stack.getItem() instanceof ToolPartItem p && !p.getMaterial(stack).isEmpty()
-                && MaterialManager.getInstance().getMaterial(p.getMaterial(stack)) != null;
+                && MaterialManager.getInstance().getMaterial(p.getMaterial(stack)) != null
+                && ToolAssembly.usable(stack);
     }
 
     protected int swapIndexFor(ItemStack tool, ItemStack stack) {
         if (tool.isEmpty() || stack.isEmpty()) return -1;
-        if (!(stack.getItem() instanceof ToolPartItem incoming)) return -1;
+        if (!(stack.getItem() instanceof ToolPartItem incoming) || !ToolAssembly.usable(stack)) return -1;
         MaterialId material = incoming.getMaterial(stack);
         if (material == null || material.isEmpty()) return -1;
         if (MaterialManager.getInstance().getMaterial(material) == null) return -1;

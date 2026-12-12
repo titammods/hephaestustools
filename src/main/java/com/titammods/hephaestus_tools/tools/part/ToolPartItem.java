@@ -41,6 +41,14 @@ public class ToolPartItem extends Item {
         return stack;
     }
 
+    public boolean accepts(MaterialId material) {
+        return true;
+    }
+
+    public List<Component> materialStats(MaterialId material) {
+        return ToolTooltipBuilder.partStats(material, partSlot);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         MaterialId mat = getMaterial(stack);
@@ -68,7 +76,7 @@ public class ToolPartItem extends Item {
 
         if (shift) {
             tooltip.add(Component.empty());
-            ToolTooltipBuilder.partStats(mat, partSlot).forEach(tooltip::add);
+            materialStats(mat).forEach(tooltip::add);
         } else {
             tooltip.add(Component.empty());
             tooltip.add(ToolTooltipBuilder.holdShift());

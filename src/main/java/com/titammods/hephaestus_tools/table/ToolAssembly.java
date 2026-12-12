@@ -34,7 +34,7 @@ public record ToolAssembly(Item result, List<Item> parts) {
             ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && s.getItem() == primary() && primary() instanceof ToolPartItem tp) {
                 MaterialId m = tp.getMaterial(s);
-                if (m != null && !m.isEmpty()) distinct.put(m.id().toString(), m);
+                if (m != null && !m.isEmpty() && usable(s)) distinct.put(m.id().toString(), m);
             }
         }
         return new ArrayList<>(distinct.values());
@@ -93,7 +93,7 @@ public record ToolAssembly(Item result, List<Item> parts) {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (used[i]) continue;
             ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && s.getItem() == part) return i;
+            if (!s.isEmpty() && s.getItem() == part && usable(s)) return i;
         }
         return -1;
     }
@@ -105,7 +105,7 @@ public record ToolAssembly(Item result, List<Item> parts) {
             ItemStack s = inv.getItem(i);
             if (!s.isEmpty() && s.getItem() == part && part instanceof ToolPartItem tp) {
                 MaterialId m = tp.getMaterial(s);
-                if (m != null && m.equals(mat)) return i;
+                if (m != null && m.equals(mat) && usable(s)) return i;
             }
         }
         return -1;
@@ -129,5 +129,9 @@ public record ToolAssembly(Item result, List<Item> parts) {
             else for (MaterialId m : prims) out.add(new Variant(a, m));
         }
         return out;
+    }
+
+    public static boolean usable(ItemStack stack) {
+        return !(stack.getItem() instanceof ToolPartItem part) || part.accepts(part.getMaterial(stack));
     }
 }

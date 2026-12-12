@@ -17,6 +17,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import com.titammods.hephaestus_tools.client.renderer.ToolItemRenderer;
+import com.titammods.hephaestus_tools.api.item.StatRow;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
@@ -200,6 +202,10 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
         if(details.isEmpty()||!ToolStack.isInitialized(details)) {
             text(g,tr(menu.getActiveTab()==0?"preview_hint":"insert_tool"),300,68,62,.65f,0xA2978B); return;
         }
+        if(details.getItem() instanceof IModifiable modifiable) {
+            List<StatRow> rows=modifiable.statRows(details,ToolStack.getProperties(details));
+            if(rows!=null) { drawCustomStats(g,modifiable,rows); return; }
+        }
         String[] names={"durability","mining_speed","harvest","attack_damage","attack_speed"};
         String[] values={String.valueOf(ToolStack.getDurability(details)),fmt(ToolStack.getMiningSpeed(details)),
                 Component.translatable(ToolStack.getHarvestTier(details).nameKey()).getString(),
@@ -237,6 +243,38 @@ public class ArsenalTableScreen extends AbstractContainerScreen<ArsenalTableMenu
             int bottom=LATERAL_Y+(menu.getActiveTab()==0?statsHeight():(expandedLeftStats?128:107))-15;
             if(traitDetails.size()<=4 && traitY+Math.ceil(font.lineHeight*.52f)<=bottom)
                 text(g,traitName.copy().append(" - ").append(toolName),300,traitY,74,.52f,0xB1A79B);
+        }
+        if(traitDetails.isEmpty()) text(g,tr("no_traits"),300,menu.getActiveTab()==0?133:127,74,.6f,0xA2978B);
+    }
+    private void drawCustomStats(GuiGraphics g, IModifiable modifiable, List<StatRow> rows) {
+        boolean broken=ToolStack.isBroken(details);
+        for(int i=0;i<rows.size();i++) {
+            StatRow row=rows.get(i);
+            int rowY = 64 + i * (menu.getActiveTab()==0?11:10);
+            if(row.durabilityIcon()) atlas(g,STAT_ICONS[0],300,rowY,8,STAT_ICONS[0][3]);
+            text(g,row.shortLabel(),312,rowY+2,36,.55f,broken&&row.dimWhenBroken()?0xA2978B:0xB1A79B);
+            Component value = Component.literal(row.fraction()
+                    ? Math.max(0,Math.round(row.value())-ToolStack.getCurrentDamage(details))+"/"+Math.round(row.value())
+                    : row.whole()?String.valueOf(Math.round(row.value())):fmt(row.value()));
+            float scale = Math.min(.6f,22f / Math.max(1,font.width(value)));
+            int valueRight = LATERAL_RIGHT_X + STATS_W - STATS_PADDING;
+            text(g,value,valueRight-Math.round(font.width(value)*scale),rowY+2,22,scale,0xDED1BE);
+        }
+        text(g,tr("traits"),300,menu.getActiveTab()==0?122:116,74,.75f,0xEEE6DB);
+        var materials=ToolStack.getMaterials(details);
+        var parts=ToolBuildHandler.getToolParts(details.getItem());
+        for(int i=0;i<materials.size();i++) {
+            var mat=materials.get(i);
+            for(var trait:modifiable.partTraits(mat,i)) {
+                Component traitName=ToolTooltipBuilder.traitName(trait);
+                Component materialName=Component.translatable(mat.translationKey());
+                Component partName=i<parts.size()?new ItemStack(parts.get(i)).getHoverName():Component.literal("");
+                traitDetails.add(traitName.copy().append(" - ").append(materialName).append(" (").append(partName).append(")"));
+                int traitY=(menu.getActiveTab()==0?133:127)+(traitDetails.size()-1)*7;
+                int bottom=LATERAL_Y+(menu.getActiveTab()==0?statsHeight():(expandedLeftStats?128:107))-15;
+                if(traitDetails.size()<=4 && traitY+Math.ceil(font.lineHeight*.52f)<=bottom)
+                    text(g,traitName.copy().append(" - ").append(materialName),300,traitY,74,.52f,0xB1A79B);
+            }
         }
         if(traitDetails.isEmpty()) text(g,tr("no_traits"),300,menu.getActiveTab()==0?133:127,74,.6f,0xA2978B);
     }

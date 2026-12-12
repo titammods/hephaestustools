@@ -118,9 +118,17 @@ public class ToolItemRenderer extends BlockEntityWithoutLevelRenderer {
         layerMask = mask;
     }
 
+    private static final Map<ResourceLocation, List<String>> EXTRA_LAYERS = new ConcurrentHashMap<>();
+
+    public static void registerLayers(Item item, List<String> layers) {
+        EXTRA_LAYERS.put(BuiltInRegistries.ITEM.getKey(item), List.copyOf(layers));
+    }
+
     public static List<String> workbenchLayersFor(Item item) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return null;
+        List<String> extra = EXTRA_LAYERS.get(id);
+        if (extra != null) return extra;
         List<String> layers = WORKBENCH_LAYERS.get(id.getPath());
         return layers != null ? layers : TOOL_LAYERS.get(id.getPath());
     }
@@ -137,15 +145,22 @@ public class ToolItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static List<String> layersFor(Item item) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return null;
-        return TOOL_LAYERS.get(id.getPath());
+        List<String> extra = EXTRA_LAYERS.get(id);
+        return extra != null ? extra : TOOL_LAYERS.get(id.getPath());
     }
 
     private static List<String> styledLayersFor(Item item) {
         return HephaestusConfig.modernInterface() ? workbenchLayersFor(item) : layersFor(item);
     }
 
+    private static ResourceLocation texture(String path) {
+        int split = path.indexOf(':');
+        if (split >= 0) return ResourceLocation.fromNamespaceAndPath(path.substring(0, split), path.substring(split + 1));
+        return ResourceLocation.fromNamespaceAndPath(HephaestusTools.MOD_ID, path);
+    }
+
     private static ResourceLocation png(String path) {
-        return ResourceLocation.fromNamespaceAndPath(HephaestusTools.MOD_ID, "textures/" + path + ".png");
+        return pngOf(texture(path));
     }
 
     private static ResourceLocation pngOf(ResourceLocation texture) {
@@ -379,8 +394,7 @@ public class ToolItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         for (int i = 0; i < layers.size(); i++) {
             if ((layerMask & (1 << i)) == 0) continue;
-            TextureAtlasSprite sprite = atlas.apply(
-                    ResourceLocation.fromNamespaceAndPath(HephaestusTools.MOD_ID, layers.get(i)));
+            TextureAtlasSprite sprite = atlas.apply(texture(layers.get(i)));
             if (isMissing(atlas, sprite)) continue;
             int color = adjustColor(itemColors.getColor(stack, i), layers.get(i).endsWith("/handle"));
             MaterialAnimation animation = ToolColorHandler.INSTANCE.getAnimation(stack, i);

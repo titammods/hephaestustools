@@ -538,6 +538,7 @@
   "gui.hephaestus_tools.build.cat_combat": "Combat",
   "gui.hephaestus_tools.build.cat_harvest": "Harvest",
   "gui.hephaestus_tools.build.cat_utility": "Utility",
+  "gui.hephaestus_tools.build.cat_armor": "Armor",
   "gui.hephaestus_tools.build.slot_locked": "Unlocks at tool Lv %s",
   "gui.hephaestus_tools.build.locked_title": "Locked slot",
   "gui.hephaestus_tools.build.locked_hint": "Level up the tool to unlock this slot.",

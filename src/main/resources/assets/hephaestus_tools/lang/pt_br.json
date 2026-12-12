@@ -534,6 +534,7 @@
   "gui.hephaestus_tools.build.cat_combat": "Combate",
   "gui.hephaestus_tools.build.cat_harvest": "Colheita",
   "gui.hephaestus_tools.build.cat_utility": "Utilidade",
+  "gui.hephaestus_tools.build.cat_armor": "Armadura",
   "gui.hephaestus_tools.build.slot_locked": "Desbloqueia no Nv. %s da ferramenta",
   "gui.hephaestus_tools.build.locked_title": "Espaço bloqueado",
   "gui.hephaestus_tools.build.locked_hint": "Aumente o nível da ferramenta para desbloquear este espaço.",

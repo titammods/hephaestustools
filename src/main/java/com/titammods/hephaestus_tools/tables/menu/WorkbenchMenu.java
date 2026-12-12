@@ -267,7 +267,8 @@ public class WorkbenchMenu extends ArsenalTableMenu {
     }
 
     public static boolean canSwap(ItemStack tool, ItemStack held, int index) {
-        if (!ToolStack.isInitialized(tool) || held.isEmpty() || !(held.getItem() instanceof ToolPartItem tp)) return false;
+        if (!ToolStack.isInitialized(tool) || held.isEmpty() || !(held.getItem() instanceof ToolPartItem tp)
+                || !ToolAssembly.usable(held)) return false;
         ToolAssembly a = assemblyOf(tool.getItem());
         if (a == null || index < 0 || index >= a.parts().size() || a.parts().get(index) != held.getItem()) return false;
         MaterialId nm = tp.getMaterial(held);

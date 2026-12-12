@@ -46,7 +46,7 @@ public class ModifierModelRegistry {
         String modifierSuffix = modifierId.getNamespace() + "_" + modifierId.getPath();
 
         return ResourceLocation.fromNamespaceAndPath(
-                "hephaestus_tools",
+                toolId.getNamespace(),
                 "item/tool/" + toolPath + "/modifiers/" + modifierSuffix
         );
     }

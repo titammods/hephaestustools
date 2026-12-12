@@ -136,7 +136,7 @@ public class ToolTooltipBuilder {
                     .withStyle(s -> s.withColor(color));
             out.add(name);
 
-            out.addAll(partStats(matId, part.getPartSlot()));
+            out.addAll(part.materialStats(matId));
             if (i != count - 1) out.add(Component.empty());
         }
         return out;
