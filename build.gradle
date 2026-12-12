@@ -124,8 +124,6 @@ dependencies {
         implementation "com.titammods:${titamlibArtifact}:${titamlibLocalVersion}"
     } else if (project.hasProperty('titamlib_curse_file')) {
         implementation "curse.maven:titam-library-1862541:${titamlib_curse_file}"
-    } else {
-        throw new GradleException("Titam Lib ${titamlib_version}+ (${titamlibArtifact}) not found in mavenLocal: run publishToMavenLocal in the Titam Lib 1.21.1 project")
     }
     compileOnly("curse.maven:hephaestus-forge-1542467:${hephaestus_version}")
     runtimeOnly("curse.maven:hephaestus-forge-1542467:${hephaestus_version}")
@@ -139,6 +137,18 @@ dependencies {
         exclude group: "io.netty"
         exclude group: "org.slf4j"
         exclude group: "it.unimi.dsi"
+    }
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = mod_id + "-" + minecraft_version
+            artifact tasks.named('jar')
+        }
+    }
+    repositories {
+        mavenLocal()
     }
 }
 
