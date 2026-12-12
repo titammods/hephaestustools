@@ -2,12 +2,14 @@ package com.titammods.hephaestus_tools.tools.modifier;
 
 import com.titammods.hephaestus_tools.materials.tier.BuiltInTiers;
 import com.titammods.hephaestus_tools.tools.stat.HarvestTier;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public final class ModifierEffects {
+public class ModifierEffects {
 
     private ModifierEffects() {}
 
@@ -67,6 +69,14 @@ public final class ModifierEffects {
         register(SWEEPING,   (stats, lvl) -> {});
     }
 
+    private static boolean extended;
+
+    private static void ensureExtensions() {
+        if (extended) return;
+        extended = true;
+        for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.modifierEffects(ModifierEffects::register);
+    }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(NS, path);
     }
@@ -76,10 +86,12 @@ public final class ModifierEffects {
     }
 
     public static ModifierEffect get(ResourceLocation id) {
+        ensureExtensions();
         return EFFECTS.get(id);
     }
 
     public static boolean isKnown(ResourceLocation id) {
+        ensureExtensions();
         return EFFECTS.containsKey(id);
     }
 }

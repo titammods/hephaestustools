@@ -1,6 +1,8 @@
 package com.titammods.hephaestus_tools.table;
 
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,16 +11,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public final class ToolMastery {
+public class ToolMastery {
 
     private ToolMastery() {}
 
-    private static final Map<String, List<String>> PATHS = Map.ofEntries(
+    private static final Map<String, List<String>> BUILT_IN = Map.ofEntries(
             Map.entry("pickaxe", List.of("deep_miner", "momentum")),
             Map.entry("sledge_hammer", List.of("demolition", "aftershock", "unstoppable")),
             Map.entry("vein_hammer", List.of("vein_seeker", "chain_reaction", "motherlode")),
@@ -34,23 +37,34 @@ public final class ToolMastery {
             Map.entry("cleaver", List.of("butcher", "crushing_blow", "bloodlust"))
     );
 
-    private static final Set<String> OFFERED =
-            PATHS.values().stream().flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
+    private static Map<String, List<String>> paths;
+    private static Set<String> offered;
+
+    private static Map<String, List<String>> paths() {
+        if (paths == null) {
+            Map<String, List<String>> out = new HashMap<>(BUILT_IN);
+            for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.masteryPaths(out::put);
+            offered = out.values().stream().flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
+            paths = Map.copyOf(out);
+        }
+        return paths;
+    }
 
     private static final String CHOICE_KEY = "hephaestus_tools_mastery";
 
     public static String toolId(Item tool) { return BuiltInRegistries.ITEM.getKey(tool).getPath(); }
 
-    public static List<String> forTool(Item tool) { return PATHS.getOrDefault(toolId(tool), List.of()); }
+    public static List<String> forTool(Item tool) { return paths().getOrDefault(toolId(tool), List.of()); }
 
     public static String selected(ItemStack tool) {
         String choice = tool.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                 .copyTag().getString(CHOICE_KEY);
-        return OFFERED.contains(choice) ? choice : "";
+        paths();
+        return offered.contains(choice) ? choice : "";
     }
 
     public static boolean choose(ItemStack tool, int index) {
-        if (tool.getCount() != 1 || !(tool.getItem() instanceof ModifiableItem)
+        if (tool.getCount() != 1 || !(tool.getItem() instanceof IModifiable)
                 || !ToolStack.isInitialized(tool) || !selected(tool).isEmpty()) return false;
         if (ToolXp.getLevel(tool) < MasteryLevel.T1) return false;
         List<String> paths = forTool(tool.getItem());

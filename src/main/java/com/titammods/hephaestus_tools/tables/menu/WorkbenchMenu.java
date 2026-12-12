@@ -8,7 +8,6 @@ import com.titammods.hephaestus_tools.table.ToolUpgrades;
 import com.titammods.hephaestus_tools.tables.blockentity.ArsenalTableBlockEntity;
 import com.titammods.hephaestus_tools.tables.scene.WorkbenchOrigin;
 import com.titammods.hephaestus_tools.tables.scene.WorkbenchScene;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import net.minecraft.server.MinecraftServer;
@@ -240,7 +239,7 @@ public class WorkbenchMenu extends ArsenalTableMenu {
     public ItemStack preview() {
         if (activeTab != 0) return ItemStack.EMPTY;
         if (isRepair()) {
-            if (!ToolStack.isInitialized(tool()) || !(tool().getItem() instanceof ModifiableItem)
+            if (!isBuilt(tool())
                     || ToolStack.getCurrentDamage(tool()) <= 0 || !isRepairMaterial(input(0))) return ItemStack.EMPTY;
             for (int i = 1; i < 4; i++) if (!input(i).isEmpty()) return ItemStack.EMPTY;
             int units = repairUnitsUsed();

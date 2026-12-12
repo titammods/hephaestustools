@@ -2,10 +2,12 @@ package com.titammods.hephaestus_tools.table;
 
 import com.titammods.hephaestus_tools.registry.ModItems;
 import com.titammods.hephaestus_tools.tables.menu.WorkbenchMenu;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.modifier.ModifierEffects;
 import com.titammods.hephaestus_tools.tools.nbt.ToolConstructionData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -20,7 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-public final class ToolUpgrades {
+public class ToolUpgrades {
 
     private ToolUpgrades() {}
 
@@ -42,15 +44,18 @@ public final class ToolUpgrades {
         return currentLevel(tool, up) == 0 && usedSlots(tool) >= unlockedSlots(tool);
     }
 
-    private static final Map<String, Set<String>> INCOMPATIBLE = Map.of(
+    private static final Map<String, Set<String>> BUILT_IN_INCOMPATIBLE = Map.of(
             "silk_touch", Set.of("fortune", "looting"),
             "fortune",    Set.of("silk_touch"),
             "looting",    Set.of("silk_touch"));
+
+    private static final Map<String, Set<String>> INCOMPATIBLE = new HashMap<>(BUILT_IN_INCOMPATIBLE);
 
     private static final Map<Item, Set<ToolRole>> TOOL_ROLES = new HashMap<>();
     private static boolean built = false;
 
     public static boolean hasIncompatible(ItemStack tool, ToolUpgrade up) {
+        ensure();
         Set<String> banned = INCOMPATIBLE.get(up.id().getPath());
         if (banned == null) return false;
         for (ToolConstructionData.ModifierEntry e : ToolStack.getModifiers(tool))
@@ -102,6 +107,11 @@ public final class ToolUpgrades {
         role(ModItems.DAGGER.get(), ToolRole.COMBAT);
         role(ModItems.SWORD.get(), ToolRole.COMBAT);
         role(ModItems.CLEAVER.get(), ToolRole.COMBAT);
+        for (ToolsExtension extension : HephaestusToolsApi.extensions()) {
+            extension.upgrades(REGISTRY);
+            extension.roles((tool, roles) -> TOOL_ROLES.put(tool, EnumSet.copyOf(roles)));
+            extension.incompatibleUpgrades(INCOMPATIBLE::put);
+        }
     }
 
     private static void role(Item tool, ToolRole... roles) {
@@ -207,7 +217,7 @@ public final class ToolUpgrades {
     }
 
     private static boolean check(Player p, ItemStack tool, ToolUpgrade up, boolean loose) {
-        if (p == null || !(tool.getItem() instanceof ModifiableItem) || !ToolStack.isInitialized(tool)
+        if (p == null || !(tool.getItem() instanceof IModifiable) || !ToolStack.isInitialized(tool)
                 || tool.getCount() != 1 || !availableFor(tool.getItem()).contains(up)) return false;
         if (hasIncompatible(tool, up)) return false;
         int lvl = currentLevel(tool, up);

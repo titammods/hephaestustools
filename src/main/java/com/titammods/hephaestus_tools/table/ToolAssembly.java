@@ -1,6 +1,8 @@
 package com.titammods.hephaestus_tools.table;
 
 import com.titammods.hephaestus_tools.materials.MaterialId;
+import com.titammods.hephaestus_tools.tables.layout.ToolLayouts;
+import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import net.minecraft.world.entity.player.Player;
@@ -17,9 +19,8 @@ public record ToolAssembly(Item result, List<Item> parts) {
 
     public static void init() {
         if (!REGISTRY.isEmpty()) return;
-        for (var layout : com.titammods.hephaestus_tools.tables.layout.ToolLayouts.CRAFTABLE) {
-            List<Item> parts = com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler
-                    .getToolParts(layout.iconItem());
+        for (var layout : ToolLayouts.craftable()) {
+            List<Item> parts = ToolBuildHandler.getToolParts(layout.iconItem());
             if (!parts.isEmpty()) REGISTRY.add(new ToolAssembly(layout.iconItem(), parts));
         }
     }

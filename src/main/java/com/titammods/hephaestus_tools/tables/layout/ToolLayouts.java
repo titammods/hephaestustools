@@ -1,10 +1,13 @@
 package com.titammods.hephaestus_tools.tables.layout;
 
 import com.titammods.hephaestus_tools.registry.ModItems;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ToolLayouts {
@@ -13,16 +16,22 @@ public class ToolLayouts {
 
     private static final String NS = "hephaestus_tools";
 
-    private static ToolLayout make(String id, Item icon,
+    public static ToolLayout layout(String namespace, String id, Item icon,
                                    ToolLayout.ToolSlotDef toolSlot,
                                    List<ToolLayout.InputSlotDef> inputs) {
         return new ToolLayout(id,
-                Component.translatable("layout.hephaestus_tools." + id),
-                Component.translatable("layout.hephaestus_tools." + id + ".description"),
+                Component.translatable("layout." + namespace + "." + id),
+                Component.translatable("layout." + namespace + "." + id + ".description"),
                 icon, toolSlot, inputs);
     }
 
-    private static ToolLayout.InputSlotDef in(int x, int y, Item part) {
+    private static ToolLayout make(String id, Item icon,
+                                   ToolLayout.ToolSlotDef toolSlot,
+                                   List<ToolLayout.InputSlotDef> inputs) {
+        return layout(NS, id, icon, toolSlot, inputs);
+    }
+
+    public static ToolLayout.InputSlotDef in(int x, int y, Item part) {
         return new ToolLayout.InputSlotDef(x, y, part);
     }
 
@@ -30,7 +39,7 @@ public class ToolLayouts {
         return new ToolLayout.InputSlotDef(x, y);
     }
 
-    private static final ToolLayout.ToolSlotDef HIDDEN = new ToolLayout.ToolSlotDef(-1, -1, true);
+    public static final ToolLayout.ToolSlotDef HIDDEN = new ToolLayout.ToolSlotDef(-1, -1, true);
 
     public static final ToolLayout REPAIR = make("repair", Items.EXPERIENCE_BOTTLE,
             new ToolLayout.ToolSlotDef(33, 41),
@@ -139,7 +148,7 @@ public class ToolLayouts {
                     in(45, 46, ModItems.TOUGH_BINDING.get())
             ));
 
-    public static final List<ToolLayout> ALL = List.of(
+    private static final List<ToolLayout> BUILT_IN = List.of(
             REPAIR,
             PICKAXE, SLEDGE_HAMMER, VEIN_HAMMER,
             MATTOCK, PAXEL, EXCAVATOR,
@@ -148,7 +157,22 @@ public class ToolLayouts {
             DAGGER, SWORD, CLEAVER
     );
 
-    public static final List<ToolLayout> CRAFTABLE = ALL.stream()
-            .filter(layout -> layout != VEIN_HAMMER)
-            .toList();
+    private static List<ToolLayout> all;
+    private static List<ToolLayout> craftable;
+
+    public static List<ToolLayout> all() {
+        if (all == null) {
+            List<ToolLayout> out = new ArrayList<>(BUILT_IN);
+            for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.layouts(out::add);
+            all = List.copyOf(out);
+        }
+        return all;
+    }
+
+    public static List<ToolLayout> craftable() {
+        if (craftable == null) {
+            craftable = all().stream().filter(layout -> layout != VEIN_HAMMER).toList();
+        }
+        return craftable;
+    }
 }

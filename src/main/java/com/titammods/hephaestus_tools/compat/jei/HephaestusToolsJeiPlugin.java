@@ -8,6 +8,8 @@ import com.titammods.hephaestus_tools.registry.ModItems;
 import com.titammods.hephaestus_tools.tools.helper.ToolEnchantments;
 import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
 import com.titammods.setup.ModRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -38,6 +40,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Set;
 
 @JeiPlugin
@@ -54,11 +57,13 @@ public class HephaestusToolsJeiPlugin implements IModPlugin {
     }
 
     private static Set<Item> partItems() {
-        return Set.of(
+        Set<Item> parts = new HashSet<>(Set.of(
                 ModItems.PICK_HEAD.get(), ModItems.HAMMER_HEAD.get(), ModItems.SMALL_AXE_HEAD.get(),
                 ModItems.BROAD_AXE_HEAD.get(), ModItems.ADZE_HEAD.get(), ModItems.LARGE_PLATE.get(),
                 ModItems.SMALL_BLADE.get(), ModItems.LARGE_BLADE.get(), ModItems.TOOL_HANDLE.get(),
-                ModItems.TOUGH_HANDLE.get(), ModItems.TOOL_BINDING.get(), ModItems.TOUGH_BINDING.get());
+                ModItems.TOUGH_HANDLE.get(), ModItems.TOOL_BINDING.get(), ModItems.TOUGH_BINDING.get()));
+        for (ToolsExtension extension : HephaestusToolsApi.extensions()) extension.partItems(parts::add);
+        return parts;
     }
 
     @Override

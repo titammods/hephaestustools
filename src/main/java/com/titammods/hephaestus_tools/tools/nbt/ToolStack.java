@@ -11,6 +11,7 @@ import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.item.ToolCategory;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
 import com.titammods.hephaestus_tools.tools.stat.HarvestTier;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -29,7 +30,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 
-public final class ToolStack {
+public class ToolStack {
 
     private ToolStack() {}
 
@@ -150,6 +151,7 @@ public final class ToolStack {
         int value = 31 * hash.getAsInt() + ToolTraits.fingerprint(tool, materials);
         value = 31 * value + TierManager.getInstance().fingerprint();
         value = 31 * value + BuiltInRegistries.ITEM.getKey(tool).hashCode();
+        if (tool instanceof IModifiable modifiable) value = 31 * value + modifiable.fingerprint(materials);
         for (ToolConstructionData.ModifierEntry modifier : construction.modifiers()) {
             value = 31 * value + modifier.id().hashCode();
             value = 31 * value + modifier.level();
@@ -164,6 +166,11 @@ public final class ToolStack {
     public static void recalculate(ItemStack stack) {
         ToolConstructionData construction = getConstruction(stack);
         if (!construction.isInitialized()) return;
+
+        if (stack.getItem() instanceof IModifiable modifiable
+                && modifiable.recalculate(stack, construction, fingerprint(stack.getItem(), construction).orElse(0))) {
+            return;
+        }
 
         ToolPropertiesData properties = ToolBuildHandler.calculateProperties(stack, construction)
                 .withMaterialsHash(fingerprint(stack.getItem(), construction).orElse(0));

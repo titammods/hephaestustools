@@ -5,6 +5,8 @@ import com.titammods.hephaestus_tools.materials.MaterialStats;
 import com.titammods.hephaestus_tools.materials.MaterialManager;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
+import com.titammods.hephaestus_tools.api.ToolsExtension;
+import com.titammods.hephaestus_tools.api.HephaestusToolsApi;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -75,6 +77,9 @@ public class ModCreativeTabs {
                                     output.accept(partItem.withMaterial(material.id()));
                                 }
                             }
+                        }
+                        for (ToolsExtension extension : HephaestusToolsApi.extensions()) {
+                            extension.creativeTabItems(materials, output::accept);
                         }
                         output.accept(ModItems.PATTERN.get());
                         output.accept(ModItems.FORGE_KEY.get());

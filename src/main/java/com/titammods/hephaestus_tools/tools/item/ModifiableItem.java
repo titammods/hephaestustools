@@ -19,6 +19,7 @@ import com.titammods.hephaestus_tools.tools.nbt.ToolConstructionData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolPropertiesData;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.stat.ToolStats;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import com.titammods.titamlib.tooltip.KeyedTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -68,7 +69,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-public abstract class ModifiableItem extends Item {
+public abstract class ModifiableItem extends Item implements IModifiable {
 
     private static final ResourceLocation ATTACK_DAMAGE_ID = Item.BASE_ATTACK_DAMAGE_ID;
     private static final ResourceLocation ATTACK_SPEED_ID = Item.BASE_ATTACK_SPEED_ID;

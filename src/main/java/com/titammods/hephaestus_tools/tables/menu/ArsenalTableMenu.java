@@ -10,9 +10,9 @@ import com.titammods.hephaestus_tools.table.ToolMastery;
 import com.titammods.hephaestus_tools.table.ToolUpgrades;
 import com.titammods.hephaestus_tools.tables.blockentity.ArsenalTableBlockEntity;
 import com.titammods.hephaestus_tools.tools.helper.ToolBuildHandler;
-import com.titammods.hephaestus_tools.tools.item.ModifiableItem;
 import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +53,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(be.getUpgradeSlot(), 0, 112, 56) {
             @Override public boolean isActive() { return activeTab != 0 && slotsVisible(); }
             @Override public boolean mayPlace(ItemStack s) {
-                return isActive() && s.getItem() instanceof ModifiableItem && ToolStack.isInitialized(s);
+                return isActive() && isBuilt(s);
             }
         });
         int[][] positions = ArsenalTableLayout.hexSlotPositions();
@@ -76,7 +76,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
                 ArsenalTableLayout.OUTPUT_Y + ArsenalTableLayout.OUTPUT_ITEM_INSET) {
             @Override public boolean isActive() { return activeTab == 0 && slotsVisible(); }
             @Override public boolean mayPlace(ItemStack s) {
-                return isActive() && getItem().isEmpty() && s.getItem() instanceof ModifiableItem && ToolStack.isInitialized(s);
+                return isActive() && getItem().isEmpty() && isBuilt(s);
             }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
@@ -141,7 +141,12 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     public ItemStack output() { return slots.get(5).getItem(); }
 
+    public static boolean isBuilt(ItemStack stack) {
+        return stack.getItem() instanceof IModifiable && ToolStack.isInitialized(stack);
+    }
+
     public static int repairPerMaterial(ItemStack tool, LivingEntity repairer) {
+        if (tool.getItem() instanceof IModifiable modifiable) return modifiable.repairPerMaterial(tool, repairer, baseRepairPerMaterial(tool));
         return Math.max(1, ToolEffects.modifyRepair(repairer, tool, baseRepairPerMaterial(tool)));
     }
 
@@ -157,6 +162,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
 
     public boolean isRepairMaterial(ItemStack stack) {
         if (stack.isEmpty() || !ToolStack.isInitialized(tool())) return false;
+        if (tool().getItem() instanceof IModifiable modifiable) return modifiable.isRepairMaterial(tool(), stack);
         var material = MaterialManager.getInstance().getMaterial(ToolStack.getMaterial(tool(), 0));
         return material != null && material.ingredient().test(stack);
     }
@@ -166,8 +172,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
         if (isRepair()) {
             if (part != 0 || !ToolStack.isInitialized(tool())) return false;
             if (swapIndexFor(tool(), stack) >= 0) return true;
-            var material = MaterialManager.getInstance().getMaterial(ToolStack.getMaterial(tool(), 0));
-            return material != null && material.ingredient().test(stack);
+            return isRepairMaterial(stack);
         }
         return part < parts().size() && stack.is(parts().get(part))
                 && stack.getItem() instanceof ToolPartItem p && !p.getMaterial(stack).isEmpty()
@@ -210,7 +215,7 @@ public class ArsenalTableMenu extends AbstractContainerMenu {
     public ItemStack preview() {
         if (activeTab != 0) return ItemStack.EMPTY;
         if (isRepair()) {
-            if (!ToolStack.isInitialized(tool()) || !(tool().getItem() instanceof ModifiableItem)) return ItemStack.EMPTY;
+            if (!isBuilt(tool())) return ItemStack.EMPTY;
             for (int i = 1; i < 4; i++) if (!input(i).isEmpty()) return ItemStack.EMPTY;
             ItemStack swapped = swapResult(tool(), input(0));
             if (!swapped.isEmpty()) return swapped;

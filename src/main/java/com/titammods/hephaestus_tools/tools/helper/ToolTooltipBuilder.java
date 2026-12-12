@@ -14,6 +14,7 @@ import com.titammods.hephaestus_tools.tools.nbt.ToolStack;
 import com.titammods.hephaestus_tools.tools.part.ToolPartItem;
 import com.titammods.hephaestus_tools.tools.stat.HarvestTier;
 import com.titammods.hephaestus_tools.tools.stat.ToolStats;
+import com.titammods.hephaestus_tools.api.item.IModifiable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -75,6 +76,14 @@ public class ToolTooltipBuilder {
         boolean weapon = stack.getItem() instanceof ModifiableSwordItem;
 
         out.add(durabilityLine(stack));
+
+        if (stack.getItem() instanceof IModifiable modifiable) {
+            List<Component> custom = modifiable.tooltipStats(stack, p, detailed);
+            if (custom != null) {
+                out.addAll(custom);
+                return out;
+            }
+        }
 
         out.add(statLine("attack_damage", num(1.0f + p.getAttackDamage()), C_ATTACK_DAMAGE));
         out.add(statLine("attack_speed", num(p.getAttackSpeed()), C_ATTACK_SPEED));
