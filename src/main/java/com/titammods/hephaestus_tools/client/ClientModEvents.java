@@ -42,6 +42,8 @@ public class ClientModEvents {
             Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, "part_material");
     public static final Identifier WORKBENCH_STYLE =
             Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, "workbench_style");
+    public static final Identifier BOW_PULL =
+            Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, "bow_pull");
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
@@ -59,6 +61,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
         event.register(WORKBENCH_STYLE, WorkbenchStyleProperty.MAP_CODEC);
+        event.register(BOW_PULL, BowPullProperty.MAP_CODEC);
     }
 
     @SubscribeEvent

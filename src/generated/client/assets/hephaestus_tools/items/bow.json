@@ -1,9 +1,48 @@
 {
   "model": {
-    "type": "minecraft:special",
-    "base": "hephaestus_tools:item/tool/bow_overlay",
-    "model": {
-      "type": "hephaestus_tools:tool_modifiers"
-    }
+    "type": "minecraft:condition",
+    "min": 0.9,
+    "on_false": {
+      "type": "minecraft:condition",
+      "min": 0.65,
+      "on_false": {
+        "type": "minecraft:condition",
+        "min": 0.0,
+        "on_false": {
+          "type": "minecraft:special",
+          "base": "hephaestus_tools:item/tool/bow_overlay",
+          "model": {
+            "type": "hephaestus_tools:tool_modifiers"
+          }
+        },
+        "on_true": {
+          "type": "minecraft:special",
+          "base": "hephaestus_tools:item/tool/bow_overlay",
+          "model": {
+            "type": "hephaestus_tools:tool_modifiers",
+            "pull": 1
+          }
+        },
+        "property": "hephaestus_tools:bow_pull"
+      },
+      "on_true": {
+        "type": "minecraft:special",
+        "base": "hephaestus_tools:item/tool/bow_overlay",
+        "model": {
+          "type": "hephaestus_tools:tool_modifiers",
+          "pull": 2
+        }
+      },
+      "property": "hephaestus_tools:bow_pull"
+    },
+    "on_true": {
+      "type": "minecraft:special",
+      "base": "hephaestus_tools:item/tool/bow_overlay",
+      "model": {
+        "type": "hephaestus_tools:tool_modifiers",
+        "pull": 3
+      }
+    },
+    "property": "hephaestus_tools:bow_pull"
   }
 }

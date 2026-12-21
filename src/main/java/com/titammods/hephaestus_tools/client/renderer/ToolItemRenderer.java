@@ -3,7 +3,9 @@ package com.titammods.hephaestus_tools.client.renderer;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.hephaestus_tools.client.ToolColorHandler;
 import com.titammods.hephaestus_tools.client.model.ModifierModelRegistry;
@@ -18,11 +20,15 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -37,12 +43,25 @@ import java.util.function.Consumer;
 
 public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.RenderData> {
 
-    public record Layer(Identifier texture, int color, @Nullable MaterialAnimation animation, boolean handle) {}
+    public record Layer(Identifier texture, int color, @Nullable MaterialAnimation animation, boolean handle, boolean raw) {}
 
     public record RenderData(List<Layer> layers, List<Identifier> overlays, long phase) {}
 
     private static final int PHASE_MS = 16;
+    private static final String PULLING = "_pulling_";
+    private static final String ARROW = "arrow";
+    private static final String SPECTRAL_ARROW = "spectral_arrow";
+    private static final String ARROW_TIP = "arrow_tip";
 
+    private final int pull;
+
+    public ToolItemRenderer() {
+        this(0);
+    }
+
+    public ToolItemRenderer(int pull) {
+        this.pull = pull;
+    }
 
     public static final Identifier RENDERER_ID =
             Identifier.fromNamespaceAndPath(HephaestusTools.MOD_ID, "tool_modifiers");
@@ -250,6 +269,40 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
         PIXEL_MASKS.clear();
     }
 
+    private static Identifier pulling(Identifier png, int pull) {
+        if (pull <= 0) return png;
+        String path = png.getPath();
+        Identifier variant = Identifier.fromNamespaceAndPath(png.getNamespace(),
+                path.substring(0, path.length() - 4) + PULLING + (pull - 1) + ".png");
+        return exists(variant) ? variant : png;
+    }
+
+    private static @Nullable Identifier arrowTexture(String firstLayer, String name, int pull) {
+        int split = firstLayer.lastIndexOf('/');
+        if (split < 0) return null;
+        Identifier png = png(firstLayer.substring(0, split + 1) + name + PULLING + (pull - 1));
+        return exists(png) ? png : null;
+    }
+
+    private static ItemStack ammo(ItemStack stack) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null || player.getUseItem() != stack) return ItemStack.EMPTY;
+        return player.getProjectile(stack);
+    }
+
+    private static void addArrow(List<Layer> layers, String firstLayer, ItemStack stack, int pull) {
+        if (pull <= 0) return;
+        ItemStack ammo = ammo(stack);
+        Identifier arrow = ammo.is(Items.SPECTRAL_ARROW) ? arrowTexture(firstLayer, SPECTRAL_ARROW, pull) : null;
+        if (arrow == null) arrow = arrowTexture(firstLayer, ARROW, pull);
+        if (arrow == null) return;
+        layers.add(new Layer(arrow, 0xFFFFFFFF, null, false, true));
+        PotionContents potion = ammo.get(DataComponents.POTION_CONTENTS);
+        if (potion == null || potion.equals(PotionContents.EMPTY)) return;
+        Identifier tip = arrowTexture(firstLayer, ARROW_TIP, pull);
+        if (tip != null) layers.add(new Layer(tip, potion.getColor() | 0xFF000000, null, false, true));
+    }
+
     private static List<Identifier> modifierTextures(ItemStack stack) {
         List<Identifier> out = new ArrayList<>();
         if (!ToolStack.isInitialized(stack)) return out;
@@ -268,11 +321,27 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
 
     public static class Unbaked implements SpecialModelRenderer.Unbaked<RenderData> {
 
-        public static final MapCodec<Unbaked> CODEC = MapCodec.unit(Unbaked::new);
+        public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.intRange(0, 3).optionalFieldOf("pull", 0).forGetter(Unbaked::pull)
+        ).apply(instance, Unbaked::new));
+
+        private final int pull;
+
+        public Unbaked() {
+            this(0);
+        }
+
+        public Unbaked(int pull) {
+            this.pull = pull;
+        }
+
+        public int pull() {
+            return pull;
+        }
 
         @Override
         public SpecialModelRenderer<RenderData> bake(BakingContext ctx) {
-            return new ToolItemRenderer();
+            return new ToolItemRenderer(pull);
         }
 
         @Override
@@ -305,11 +374,13 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
             for (int i = 0; i < paths.size(); i++) {
                 MaterialAnimation animation = ToolColorHandler.INSTANCE.getAnimation(stack, i);
                 animated |= animation != null;
-                layers.add(new Layer(png(paths.get(i)), ToolColorHandler.INSTANCE.getColor(stack, i), animation,
-                        paths.get(i).endsWith("/handle")));
+                layers.add(new Layer(pulling(png(paths.get(i)), pull), ToolColorHandler.INSTANCE.getColor(stack, i), animation,
+                        paths.get(i).endsWith("/handle"), false));
             }
+            if (!paths.isEmpty()) addArrow(layers, paths.get(0), stack, pull);
         }
-        List<Identifier> overlays = modifierTextures(stack);
+        List<Identifier> overlays = new ArrayList<>();
+        for (Identifier overlay : modifierTextures(stack)) overlays.add(pulling(overlay, pull));
         if (layers.isEmpty() && overlays.isEmpty()) return null;
         return new RenderData(layers, overlays, animated ? Util.getMillis() / PHASE_MS : 0L);
     }
@@ -335,7 +406,7 @@ public class ToolItemRenderer implements SpecialModelRenderer<ToolItemRenderer.R
             float lift = depth++ * LAYER_STEP;
             if (style != null && !style.showLayer(i)) continue;
             boolean[][] pixels = mask(layer.texture());
-            int color = adjustColor(layer.color(), layer.handle());
+            int color = layer.raw() ? layer.color() : adjustColor(layer.color(), layer.handle());
             MaterialAnimation animation = layer.animation();
             collector.submitCustomGeometry(poseStack, renderType(layer.texture(), translucent),
                     (pose, buf) -> pixelGeometry(buf, pose.pose(), pixels, color, animation, ticks, style, lift, 0f, packedOverlay, sky, block));

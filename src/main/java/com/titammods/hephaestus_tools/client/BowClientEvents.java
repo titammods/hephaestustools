@@ -20,7 +20,8 @@ public final class BowClientEvents {
         if (!player.isUsingItem()) return;
         ItemStack stack = player.getUseItem();
         if (!(stack.getItem() instanceof ToolItems.BowItem)) return;
-        float scale = Math.min(player.getTicksUsingItem() * ToolItems.BowItem.drawSpeed(stack) / 20.0F, 1.0F);
+        float scale = BowPullProperty.pull(stack, player);
+        if (scale < 0.0F) return;
         float zoom = 1.0F - Mth.square(scale) * 0.15F;
         event.setNewFovModifier(event.getNewFovModifier() * Mth.lerp(event.getFovScale(), 1.0F, zoom));
     }

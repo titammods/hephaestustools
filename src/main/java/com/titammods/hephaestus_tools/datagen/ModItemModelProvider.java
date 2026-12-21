@@ -1,5 +1,6 @@
 package com.titammods.hephaestus_tools.datagen;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.titammods.hephaestus_tools.HephaestusTools;
 import com.titammods.titamlib.datagen.DataJson;
@@ -16,6 +17,8 @@ public class ModItemModelProvider extends JsonProvider {
     private static final String PART_TINT = NS + ":part_material";
     private static final String MODIFIER_RENDERER = NS + ":tool_modifiers";
     private static final String HANDHELD = "minecraft:item/handheld";
+    private static final String BOW_PULL = NS + ":bow_pull";
+    private static final float[] PULL_STEPS = {0.0F, 0.65F, 0.9F};
     private static final String MODELS = "models/item";
     private static final String ITEMS = "items";
 
@@ -128,11 +131,13 @@ public class ModItemModelProvider extends JsonProvider {
             List<String> layers = entry.getValue();
 
             assets(MODELS, "tool/" + tool, layeredToolModel(layers));
-            assets(MODELS, "tool/" + tool + "_overlay", particleModel(HANDHELD, particleLayer(layers)));
+            JsonObject overlay = particleModel(HANDHELD, particleLayer(layers));
+            if (tool.equals("bow")) overlay.add("display", bowDisplay());
+            assets(MODELS, "tool/" + tool + "_overlay", overlay);
 
             List<String> workbench = WORKBENCH_LAYERS.get(tool);
             if (workbench != null) assets(MODELS, "tool/workbench/" + tool, layeredToolModel(workbench));
-            assets(ITEMS, tool, toolClientItem(tool));
+            assets(ITEMS, tool, tool.equals("bow") ? bowClientItem(tool) : toolClientItem(tool));
         }
 
         for (String part : PARTS) {
@@ -163,5 +168,57 @@ public class ModItemModelProvider extends JsonProvider {
 
     private JsonObject toolClientItem(String tool) {
         return DataJson.clientSpecial(ref("item/tool/" + tool + "_overlay"), MODIFIER_RENDERER);
+    }
+
+    private JsonObject bowClientItem(String tool) {
+        JsonObject model = special(tool, 0);
+        for (int i = 0; i < PULL_STEPS.length; i++) {
+            JsonObject condition = new JsonObject();
+            condition.addProperty("type", "minecraft:condition");
+            condition.addProperty("property", BOW_PULL);
+            condition.addProperty("min", PULL_STEPS[i]);
+            condition.add("on_true", special(tool, i + 1));
+            condition.add("on_false", model);
+            model = condition;
+        }
+        JsonObject root = new JsonObject();
+        root.add("model", model);
+        return root;
+    }
+
+    private JsonObject special(String tool, int pull) {
+        JsonObject renderer = new JsonObject();
+        renderer.addProperty("type", MODIFIER_RENDERER);
+        if (pull > 0) renderer.addProperty("pull", pull);
+        JsonObject model = new JsonObject();
+        model.addProperty("type", "minecraft:special");
+        model.addProperty("base", ref("item/tool/" + tool + "_overlay"));
+        model.add("model", renderer);
+        return model;
+    }
+
+    private static JsonObject bowDisplay() {
+        JsonObject display = new JsonObject();
+        display.add("thirdperson_righthand", transform(-80, 260, -40, -1, -2, 2.5F, 0.9F));
+        display.add("thirdperson_lefthand", transform(-80, -280, 40, -1, -2, 2.5F, 0.9F));
+        display.add("firstperson_righthand", transform(0, -90, 25, 1.13F, 3.2F, 1.13F, 0.68F));
+        display.add("firstperson_lefthand", transform(0, 90, -25, 1.13F, 3.2F, 1.13F, 0.68F));
+        return display;
+    }
+
+    private static JsonObject transform(float rx, float ry, float rz, float tx, float ty, float tz, float scale) {
+        JsonObject transform = new JsonObject();
+        transform.add("rotation", vector(rx, ry, rz));
+        transform.add("translation", vector(tx, ty, tz));
+        transform.add("scale", vector(scale, scale, scale));
+        return transform;
+    }
+
+    private static JsonArray vector(float x, float y, float z) {
+        JsonArray array = new JsonArray();
+        array.add(x);
+        array.add(y);
+        array.add(z);
+        return array;
     }
 }
